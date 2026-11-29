@@ -1,0 +1,41 @@
+# Local Python environments and caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Credentials and local configuration
+.env
+.env.*
+.envrc
+.netrc
+.aws/
+.ssh/
+credentials.json
+secrets.json
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Local datasets, checkpoints, and training output
+/data_old/
+runs/
+checkpoint-*/
+*.safetensors
+*.ckpt
+*.pt
+*.pth
+pytorch_model*.bin
+training_args.bin
+*.log
+
+# Local editor and machine files
+.DS_Store
+.vscode/
+.idea/
+/.codex/
+/.agents/
