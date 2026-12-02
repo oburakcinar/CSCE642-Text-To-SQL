@@ -1,0 +1,3176 @@
+{
+  "split": "test",
+  "data_dir": "data-joins",
+  "device": "mps",
+  "max_completion_length": 128,
+  "models": {
+    "pretrained": {
+      "source": "Qwen/Qwen2.5-Coder-0.5B-Instruct",
+      "questions": 77,
+      "execution_accuracy": 0.16883116883116883,
+      "execution_success_rate": 0.45454545454545453,
+      "by_category": {
+        "averages": {
+          "questions": 5,
+          "execution_accuracy": 0.4,
+          "execution_success_rate": 0.4
+        },
+        "compound_filters": {
+          "questions": 20,
+          "execution_accuracy": 0.0,
+          "execution_success_rate": 0.3
+        },
+        "counting": {
+          "questions": 7,
+          "execution_accuracy": 0.42857142857142855,
+          "execution_success_rate": 1.0
+        },
+        "exclusions": {
+          "questions": 7,
+          "execution_accuracy": 0.0,
+          "execution_success_rate": 0.14285714285714285
+        },
+        "filtering": {
+          "questions": 7,
+          "execution_accuracy": 0.42857142857142855,
+          "execution_success_rate": 0.5714285714285714
+        },
+        "grouping": {
+          "questions": 7,
+          "execution_accuracy": 0.42857142857142855,
+          "execution_success_rate": 0.8571428571428571
+        },
+        "joins": {
+          "questions": 10,
+          "execution_accuracy": 0.1,
+          "execution_success_rate": 0.5
+        },
+        "limits": {
+          "questions": 7,
+          "execution_accuracy": 0.0,
+          "execution_success_rate": 0.14285714285714285
+        },
+        "sorting": {
+          "questions": 7,
+          "execution_accuracy": 0.14285714285714285,
+          "execution_success_rate": 0.42857142857142855
+        }
+      },
+      "predictions": [
+        {
+          "id": "api_filtering_test-002",
+          "question": "List the id, name, and year for students whose year is between 2 and 4 inclusive and whose major is not Physics.",
+          "category": "filtering",
+          "reference_sql": "SELECT id, name, year FROM students WHERE year >= 2 AND year <= 4 AND major <> 'Physics';",
+          "generated_sql": "SELECT id, name, year FROM students WHERE year BETWEEN 2 AND 4 AND major != 'Physics'",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_filtering_test-003",
+          "question": "Show the name and major for every student with a GPA below 3.0 or a year equal to 1.",
+          "category": "filtering",
+          "reference_sql": "SELECT name, major FROM students WHERE gpa < 3.0 OR year = 1;",
+          "generated_sql": "SELECT s.name, s.major FROM students s JOIN enrollments e ON s.id = e.student_id WHERE e.gpa < 3.0 OR e.year = 1",
+          "correct": false,
+          "executed": false,
+          "execution_status": {
+            "primary": "invalid",
+            "alternate": "invalid"
+          }
+        },
+        {
+          "id": "api_filtering_test-004",
+          "question": "Find the students whose major is Economics and whose GPA is greater than 2.7 but less than or equal to 3.8. Return their id, name, and GPA.",
+          "category": "filtering",
+          "reference_sql": "SELECT id, name, gpa FROM students WHERE major = 'Economics' AND gpa > 2.7 AND gpa <= 3.8;",
+          "generated_sql": "SELECT id, name, gpa FROM students WHERE major = 'Economics' AND gpa BETWEEN 2.7 AND 3.8",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_filtering_test-001",
+          "question": "Which students are in Computer Science or Mathematics and have a GPA of at least 3.2? Return each student's name and major, and include only those in year 3 or year 4.",
+          "category": "filtering",
+          "reference_sql": "SELECT name, major FROM students WHERE (major = 'Computer Science' OR major = 'Mathematics') AND gpa >= 3.2 AND year >= 3;",
+          "generated_sql": "SELECT s.name, s.major\nFROM students s\nJOIN enrollments e ON s.id = e.student_id\nWHERE e.course_code IN ('CS101', 'CS201', 'CS301', 'CS401')\n  AND s.year IN (3, 4)\n  AND s.gpa >= 3.2",
+          "correct": false,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_filtering_test-005",
+          "question": "Which students are in year 2 or 3 and have a GPA of at least 3.5? Return their name and major.",
+          "category": "filtering",
+          "reference_sql": "SELECT name, major FROM students WHERE year >= 2 AND year <= 3 AND gpa >= 3.5;",
+          "generated_sql": "SELECT s.name, s.major FROM students s JOIN enrollments e ON s.id = e.student_id WHERE e.year BETWEEN 2 AND 3 AND s.gpa >= 3.5",
+          "correct": false,
+          "executed": false,
+          "execution_status": {
+            "primary": "invalid",
+            "alternate": "invalid"
+          }
+        },
+        {
+          "id": "api_filtering_test-006",
+          "question": "List the id, name, and GPA for students majoring in Biology whose GPA is below 2.8.",
+          "category": "filtering",
+          "reference_sql": "SELECT id, name, gpa FROM students WHERE major = 'Biology' AND gpa < 2.8;",
+          "generated_sql": "SELECT id, name, gpa FROM students WHERE major = 'Biology' AND gpa < 2.8",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_filtering_test-007",
+          "question": "Show the name and year of every student who is either a Mathematics major or a Physics major, as long as their year is 4 and their GPA is greater than 3.0.",
+          "category": "filtering",
+          "reference_sql": "SELECT name, year FROM students WHERE (major = 'Mathematics' OR major = 'Physics') AND year = 4 AND gpa > 3.0;",
+          "generated_sql": "SELECT s.name, s.year\nFROM students s\nJOIN enrollments e ON s.id = e.student_id\nWHERE s.major IN ('Mathematics', 'Physics')\n  AND e.year = 4\n  AND s.gpa > 3.0",
+          "correct": false,
+          "executed": false,
+          "execution_status": {
+            "primary": "invalid",
+            "alternate": "invalid"
+          }
+        },
+        {
+          "id": "api_counting_test-002",
+          "question": "What is the number of Biology students whose GPA is at least 3.5?",
+          "category": "counting",
+          "reference_sql": "SELECT COUNT(*) FROM students WHERE major = 'Biology' AND gpa >= 3.5;",
+          "generated_sql": "SELECT COUNT(*) FROM students WHERE major = 'Biology' AND gpa >= 3.5",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_counting_test-003",
+          "question": "Count the students who are either Economics majors in year 4 or Physics majors in year 2.",
+          "category": "counting",
+          "reference_sql": "SELECT COUNT(*) FROM students WHERE (major = 'Economics' AND year = 4) OR (major = 'Physics' AND year = 2);",
+          "generated_sql": "SELECT COUNT(id) FROM students WHERE major IN ('Economics', 'Physics') AND year = 4 OR year = 2",
+          "correct": false,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_counting_test-004",
+          "question": "How many students have a GPA below 3.0 and are not in their first year?",
+          "category": "counting",
+          "reference_sql": "SELECT COUNT(*) FROM students WHERE gpa < 3.0 AND year != 1;",
+          "generated_sql": "SELECT COUNT(*) FROM students WHERE gpa < 3.0 AND year != 1",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_counting_test-001",
+          "question": "How many students are either Computer Science majors in their third year or Mathematics majors with a GPA of at least 3.8?",
+          "category": "counting",
+          "reference_sql": "SELECT COUNT(*) FROM students WHERE (major = 'Computer Science' AND year = 3) OR (major = 'Mathematics' AND gpa >= 3.8);",
+          "generated_sql": "SELECT COUNT(id) FROM students WHERE major IN ('Computer Science', 'Mathematics') AND year = 3 AND gpa >= 3.8",
+          "correct": false,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_counting_test-005",
+          "question": "How many students are Biology majors with a GPA of at least 3.2 and a year greater than 2?",
+          "category": "counting",
+          "reference_sql": "SELECT COUNT(*) FROM students WHERE major = 'Biology' AND gpa >= 3.2 AND year > 2;",
+          "generated_sql": "SELECT COUNT(*) FROM students WHERE major = 'Biology' AND gpa >= 3.2 AND year > 2",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_counting_test-006",
+          "question": "Count the students whose major is Computer Science or Physics and whose GPA is below 3.0.",
+          "category": "counting",
+          "reference_sql": "SELECT COUNT(*) FROM students WHERE (major = 'Computer Science' OR major = 'Physics') AND gpa < 3.0;",
+          "generated_sql": "SELECT COUNT(id) FROM students WHERE major = 'Computer Science' OR major = 'Physics' AND gpa < 3.0",
+          "correct": false,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_counting_test-007",
+          "question": "How many students are in their first or second year and have a major other than Economics?",
+          "category": "counting",
+          "reference_sql": "SELECT COUNT(*) FROM students WHERE year <= 2 AND major != 'Economics';",
+          "generated_sql": "SELECT COUNT(*) FROM students WHERE year BETWEEN 1 AND 4 AND major != 'Economics'",
+          "correct": false,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_averages_test-002",
+          "question": "Find the average GPA for Computer Science students in year 2 or year 4.",
+          "category": "averages",
+          "reference_sql": "SELECT AVG(gpa) FROM students WHERE major = 'Computer Science' AND (year = 2 OR year = 4);",
+          "generated_sql": "SELECT AVG(s.gpa) FROM students s JOIN enrollments e ON s.id = e.student_id WHERE s.major = 'Computer Science' AND e.year BETWEEN 2 AND 4",
+          "correct": false,
+          "executed": false,
+          "execution_status": {
+            "primary": "invalid",
+            "alternate": "invalid"
+          }
+        },
+        {
+          "id": "api_averages_test-003",
+          "question": "Among students majoring in Economics, what is the average GPA for those whose GPA is at least 3.0?",
+          "category": "averages",
+          "reference_sql": "SELECT AVG(gpa) FROM students WHERE major = 'Economics' AND gpa >= 3.0;",
+          "generated_sql": "SELECT AVG(students.gpa) FROM students WHERE students.major = 'Economics' AND students.gpa >= 3.0",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_averages_test-004",
+          "question": "Among students whose major is Mathematics or Physics, what is the average GPA for those in year 1 or year 2 with GPA below 3.5?",
+          "category": "averages",
+          "reference_sql": "SELECT AVG(gpa) FROM students WHERE (major = 'Mathematics' OR major = 'Physics') AND year <= 2 AND gpa < 3.5;",
+          "generated_sql": "SELECT AVG(s.gpa) FROM students s JOIN enrollments e ON s.id = e.student_id WHERE s.major IN ('Mathematics', 'Physics') AND e.year IN (1, 2) AND s.gpa < 3.5",
+          "correct": false,
+          "executed": false,
+          "execution_status": {
+            "primary": "invalid",
+            "alternate": "invalid"
+          }
+        },
+        {
+          "id": "api_averages_test-007",
+          "question": "Among Mathematics students, what is the average GPA for those in year 1 or year 2?",
+          "category": "averages",
+          "reference_sql": "SELECT AVG(gpa) FROM students WHERE major = 'Mathematics' AND year <= 2;",
+          "generated_sql": "SELECT AVG(s.gpa) FROM students s JOIN enrollments e ON s.id = e.student_id WHERE s.major = 'Mathematics' AND e.year BETWEEN 1 AND 4",
+          "correct": false,
+          "executed": false,
+          "execution_status": {
+            "primary": "invalid",
+            "alternate": "invalid"
+          }
+        },
+        {
+          "id": "api_averages_test-006",
+          "question": "Find the average GPA for students majoring in Physics or Mathematics whose year is exactly 1 or 2 and whose GPA is below 3.2.",
+          "category": "averages",
+          "reference_sql": "SELECT AVG(gpa) FROM students WHERE (major = 'Physics' OR major = 'Mathematics') AND (year = 1 OR year = 2) AND gpa < 3.2;",
+          "generated_sql": "SELECT AVG(students.gpa) FROM students WHERE major IN ('Physics', 'Mathematics') AND year IN (1, 2) AND gpa < 3.2",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_grouping_test-002",
+          "question": "Among students in year 4, what is the average GPA for each major? Show the major and the average GPA, include only majors with at least one year-4 student, and order the rows by average GPA from highest to lowest, then by major name ascending.",
+          "category": "grouping",
+          "reference_sql": "SELECT major, AVG(gpa) AS avg_gpa FROM students WHERE year = 4 GROUP BY major ORDER BY avg_gpa DESC, major ASC;",
+          "generated_sql": "SELECT major, AVG(gpa) FROM students WHERE year = 4 GROUP BY major HAVING COUNT(*) >= 1 ORDER BY AVG(gpa) DESC, major ASC",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_grouping_test-003",
+          "question": "For each year, count how many students are majoring in Computer Science or Mathematics and have a GPA below 3.5. Return the year and the count, include only years that have qualifying students, and sort by year in ascending order.",
+          "category": "grouping",
+          "reference_sql": "SELECT year, COUNT(*) AS student_count FROM students WHERE (major = 'Computer Science' OR major = 'Mathematics') AND gpa < 3.5 GROUP BY year ORDER BY year ASC;",
+          "generated_sql": "SELECT year, COUNT(*) AS qualifying_students\nFROM students\nJOIN enrollments ON students.id = enrollments.student_id\nWHERE major = 'Computer Science' OR major = 'Mathematics'\n  AND gpa < 3.5\nGROUP BY year\nORDER BY year ASC;",
+          "correct": false,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_grouping_test-004",
+          "question": "How many students are there in each major among those whose year is 2 or 3 and whose GPA is between 2.5 and 3.8 inclusive? Return the major and the count, keep only majors with matching students, and order the results by major name alphabetically.",
+          "category": "grouping",
+          "reference_sql": "SELECT major, COUNT(*) AS student_count FROM students WHERE year IN (2, 3) AND gpa BETWEEN 2.5 AND 3.8 GROUP BY major ORDER BY major ASC;",
+          "generated_sql": "SELECT major, COUNT(*) FROM students WHERE year IN (2, 3) AND gpa BETWEEN 2.5 AND 3.8 GROUP BY major ORDER BY major ASC",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_grouping_test-001",
+          "question": "Among students in Biology, Economics, or Physics who are in their second, third, or fourth year and have a GPA of at least 3.0, what is the average GPA for each year? Return the year and the average GPA, sorted by year from lowest to highest.",
+          "category": "grouping",
+          "reference_sql": "SELECT year, AVG(gpa) AS avg_gpa FROM students WHERE major IN ('Biology', 'Economics', 'Physics') AND year >= 2 AND gpa >= 3.0 GROUP BY year ORDER BY year ASC;",
+          "generated_sql": "SELECT year, AVG(gpa) FROM students WHERE major IN ('Biology', 'Economics', 'Physics') AND year IN (2, 3, 4) AND gpa >= 3.0 GROUP BY year ORDER BY year ASC",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_grouping_test-005",
+          "question": "For each major, how many students have a GPA of at least 3.2 and are in either year 1 or year 4? Return the major and the count, sorted by the count from highest to lowest, then major alphabetically.",
+          "category": "grouping",
+          "reference_sql": "SELECT major, COUNT(*) AS student_count FROM students WHERE gpa >= 3.2 AND (year = 1 OR year = 4) GROUP BY major ORDER BY student_count DESC, major ASC;",
+          "generated_sql": "SELECT major, COUNT(*) AS student_count\nFROM students\nJOIN enrollments ON students.id = enrollments.student_id\nWHERE gpa >= 3.2\nGROUP BY major\nORDER BY student_count DESC, major ASC",
+          "correct": false,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_grouping_test-007",
+          "question": "For each major, count the students whose year is not 2 and whose GPA is between 2.8 and 4.0 inclusive. Show the major and the count, and sort the results by major in reverse alphabetical order.",
+          "category": "grouping",
+          "reference_sql": "SELECT major, COUNT(*) AS student_count FROM students WHERE year != 2 AND gpa BETWEEN 2.8 AND 4.0 GROUP BY major ORDER BY major DESC;",
+          "generated_sql": "SELECT major, COUNT(*) AS student_count\nFROM students\nJOIN enrollments ON students.id = enrollments.student_id\nWHERE year != 2 AND gpa BETWEEN 2.8 AND 4.0\nGROUP BY major\nORDER BY major DESC;",
+          "correct": false,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_grouping_test-006",
+          "question": "For students in Biology, Economics, or Physics with GPA at least 3.0, what is the average GPA for each year from 2 through 4? Return one row per year that appears among the matching students, sorted by year ascending.",
+          "category": "grouping",
+          "reference_sql": "SELECT year, AVG(gpa) AS avg_gpa FROM students WHERE major IN ('Biology', 'Economics', 'Physics') AND gpa >= 3.0 AND year BETWEEN 2 AND 4 GROUP BY year ORDER BY year ASC;",
+          "generated_sql": "SELECT e.year, AVG(s.gpa) AS avg_gpa\nFROM enrollments e\nJOIN students s ON e.student_id = s.id\nWHERE s.major = 'Biology' OR s.major = 'Economics' OR s.major = 'Physics'\n  AND s.gpa >= 3.0\nGROUP BY e.year\nORDER BY e.year ASC",
+          "correct": false,
+          "executed": false,
+          "execution_status": {
+            "primary": "invalid",
+            "alternate": "invalid"
+          }
+        },
+        {
+          "id": "api_sorting_test-003",
+          "question": "Find every Economics student in year 4 or any Mathematics student with a GPA of 3.5 or higher. Return id, name, major, and year, and sort the results by major alphabetically, then year descending, then id ascending.",
+          "category": "sorting",
+          "reference_sql": "SELECT id, name, major, year FROM students WHERE (major = 'Economics' AND year = 4) OR (major = 'Mathematics' AND gpa >= 3.5) ORDER BY major ASC, year DESC, id ASC;",
+          "generated_sql": "SELECT s.id, s.name, s.major, s.year\nFROM students s\nJOIN enrollments e ON s.id = e.student_id\nWHERE s.major = 'Economics' OR e.course_code IN ('MATH101', 'MATH201', 'MATH301')\n  AND s.gpa >= 3.5\nORDER BY s.major ASC, s.year DESC, s.id ASC;",
+          "correct": false,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_sorting_test-004",
+          "question": "Return all Physics students whose GPA is between 2.7 and 3.8 inclusive and whose name is not 'Alex'. Show name, year, and gpa, ordered by gpa ascending, then year descending, then name ascending.",
+          "category": "sorting",
+          "reference_sql": "SELECT name, year, gpa FROM students WHERE major = 'Physics' AND gpa >= 2.7 AND gpa <= 3.8 AND name <> 'Alex' ORDER BY gpa ASC, year DESC, name ASC;",
+          "generated_sql": "SELECT s.name, s.year, s.gpa\nFROM students s\nJOIN enrollments e ON s.id = e.student_id\nWHERE s.major = 'Physics'\n  AND s.gpa BETWEEN 2.7 AND 3.8\n  AND s.name != 'Alex'\nORDER BY s.gpa ASC, s.year DESC, s.name ASC;",
+          "correct": false,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_sorting_test-001",
+          "question": "List every Computer Science student who is in year 2 or year 3 and has a GPA of at least 3.2. Return each student's id, name, year, and gpa, and sort the results by year ascending, then gpa descending, then name ascending as a final tie-breaker.",
+          "category": "sorting",
+          "reference_sql": "SELECT id, name, year, gpa FROM students WHERE major = 'Computer Science' AND year IN (2, 3) AND gpa >= 3.2 ORDER BY year ASC, gpa DESC, name ASC;",
+          "generated_sql": "SELECT s.id, s.name, s.year, e.gpa\nFROM students s\nJOIN enrollments e ON s.id = e.student_id\nWHERE s.major = 'Computer Science'\n  AND e.year BETWEEN 2 AND 3\n  AND s.gpa >= 3.2\nORDER BY s.year ASC, e.gpa DESC, s.name ASC;",
+          "correct": false,
+          "executed": false,
+          "execution_status": {
+            "primary": "invalid",
+            "alternate": "invalid"
+          }
+        },
+        {
+          "id": "api_sorting_test-002",
+          "question": "Show all Biology or Physics students whose GPA is below 3.0 or whose year is 4. Return their name, major, gpa, and year, and order the rows by major descending, then gpa ascending, then id ascending to break any ties.",
+          "category": "sorting",
+          "reference_sql": "SELECT name, major, gpa, year FROM students WHERE (major = 'Biology' OR major = 'Physics') AND (gpa < 3.0 OR year = 4) ORDER BY major DESC, gpa ASC, id ASC;",
+          "generated_sql": "SELECT s.name, s.major, s.gpa, e.year\nFROM students s\nJOIN enrollments e ON s.id = e.student_id\nWHERE s.major = 'Biology' OR s.major = 'Physics'\n  AND e.gpa < 3.0\n  AND e.year = 4\nORDER BY s.major DESC, s.gpa ASC, s.id ASC;",
+          "correct": false,
+          "executed": false,
+          "execution_status": {
+            "primary": "invalid",
+            "alternate": "invalid"
+          }
+        },
+        {
+          "id": "api_sorting_test-005",
+          "question": "List every Mathematics student whose GPA is at least 3.0 and whose year is 1 or 2. Return id, name, and gpa, sorted by gpa descending, then name ascending, and finally id ascending to break any ties.",
+          "category": "sorting",
+          "reference_sql": "SELECT id, name, gpa FROM students WHERE major = 'Mathematics' AND gpa >= 3.0 AND year IN (1, 2) ORDER BY gpa DESC, name ASC, id ASC;",
+          "generated_sql": "SELECT id, name, gpa\nFROM students\nWHERE major = 'Mathematics' AND gpa >= 3.0 AND year IN (1, 2)\nORDER BY gpa DESC, name ASC, id ASC;",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_sorting_test-006",
+          "question": "Show the name, major, and year for all Biology or Physics students with a GPA below 3.6. Sort the results by year ascending, then major descending, and use name ascending as the final tie-breaker.",
+          "category": "sorting",
+          "reference_sql": "SELECT name, major, year FROM students WHERE (major = 'Biology' OR major = 'Physics') AND gpa < 3.6 ORDER BY year ASC, major DESC, name ASC;",
+          "generated_sql": "SELECT s.name, s.major, s.year\nFROM students s\nJOIN enrollments e ON s.id = e.student_id\nWHERE s.major = 'Biology' OR s.major = 'Physics'\n  AND e.gpa < 3.6\nORDER BY e.year ASC, s.major DESC, s.name ASC;",
+          "correct": false,
+          "executed": false,
+          "execution_status": {
+            "primary": "invalid",
+            "alternate": "invalid"
+          }
+        },
+        {
+          "id": "api_sorting_test-007",
+          "question": "Find every student in Computer Science, Economics, or Mathematics who is in year 3 or 4 and has a GPA between 2.5 and 3.9 inclusive. Return id, name, major, year, and gpa, ordered by major ascending, then year descending, then gpa ascending, with id ascending as the last tie-breaker.",
+          "category": "sorting",
+          "reference_sql": "SELECT id, name, major, year, gpa FROM students WHERE major IN ('Computer Science', 'Economics', 'Mathematics') AND year >= 3 AND year <= 4 AND gpa >= 2.5 AND gpa <= 3.9 ORDER BY major ASC, year DESC, gpa ASC, id ASC;",
+          "generated_sql": "SELECT s.id, s.name, s.major, s.year, e.gpa\nFROM students s\nJOIN enrollments e ON s.id = e.student_id\nWHERE s.major = 'Computer Science' OR s.major = 'Economics' OR s.major = 'Mathematics'\n  AND e.year BETWEEN 3 AND 4\n  AND e.gpa BETWEEN 2.5 AND 3.9\nORDER BY s.major ASC, s.year DESC, s.gpa ASC, s.id ASC;",
+          "correct": false,
+          "executed": false,
+          "execution_status": {
+            "primary": "invalid",
+            "alternate": "invalid"
+          }
+        },
+        {
+          "id": "api_limits_test-001",
+          "question": "Which 4 Computer Science students have the highest GPA? Return each student's name and GPA, ordered by GPA from highest to lowest, then by name alphabetically to break ties.",
+          "category": "limits",
+          "reference_sql": "SELECT name, gpa FROM students WHERE major = 'Computer Science' ORDER BY gpa DESC, name ASC LIMIT 4;",
+          "generated_sql": "SELECT s.name, s.gpa\nFROM students s\nJOIN enrollments e ON s.id = e.student_id\nWHERE s.major = 'Computer Science'\nORDER BY e.gpa DESC, s.name ASC",
+          "correct": false,
+          "executed": false,
+          "execution_status": {
+            "primary": "invalid",
+            "alternate": "invalid"
+          }
+        },
+        {
+          "id": "api_limits_test-002",
+          "question": "List the top 3 Biology students by year, with the most advanced students first. Return their id, name, and year, and if two students are in the same year, put the one with the higher GPA first.",
+          "category": "limits",
+          "reference_sql": "SELECT id, name, year FROM students WHERE major = 'Biology' ORDER BY year DESC, gpa DESC LIMIT 3;",
+          "generated_sql": "SELECT s.id, s.name, s.year, e.gpa\nFROM students s\nJOIN enrollments e ON s.id = e.student_id\nWHERE s.major = 'Biology'\nORDER BY s.year DESC, e.gpa DESC\nLIMIT 3",
+          "correct": false,
+          "executed": false,
+          "execution_status": {
+            "primary": "invalid",
+            "alternate": "invalid"
+          }
+        },
+        {
+          "id": "api_limits_test-003",
+          "question": "Show the 5 students with the lowest GPAs among those who are either Economics majors or Physics majors. Return each student's name, major, and GPA, sorted by GPA from lowest to highest, then by name from A to Z.",
+          "category": "limits",
+          "reference_sql": "SELECT name, major, gpa FROM students WHERE major = 'Economics' OR major = 'Physics' ORDER BY gpa ASC, name ASC LIMIT 5;",
+          "generated_sql": "SELECT s.name, s.major, s.gpa\nFROM students s\nJOIN enrollments e ON s.id = e.student_id\nWHERE s.major IN ('Economics', 'Physics')\nORDER BY s.gpa ASC, s.name ASC",
+          "correct": false,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_limits_test-004",
+          "question": "Among Mathematics students in year 4, which 2 have the highest GPAs? Return their name and id, ordered by GPA from highest to lowest, and use the smaller id first if there is a tie.",
+          "category": "limits",
+          "reference_sql": "SELECT name, id FROM students WHERE major = 'Mathematics' AND year = 4 ORDER BY gpa DESC, id ASC LIMIT 2;",
+          "generated_sql": "SELECT s.name, s.id\nFROM students s\nJOIN enrollments e ON s.id = e.student_id\nWHERE s.major = 'Mathematics' AND e.year = 4\nORDER BY s.gpa DESC\nLIMIT 2",
+          "correct": false,
+          "executed": false,
+          "execution_status": {
+            "primary": "invalid",
+            "alternate": "invalid"
+          }
+        },
+        {
+          "id": "api_limits_test-005",
+          "question": "Among Physics majors, list the 3 students with the highest GPA, showing each student's name and year. Break ties by choosing the student with the smaller id first.",
+          "category": "limits",
+          "reference_sql": "SELECT name, year FROM students WHERE major = 'Physics' ORDER BY gpa DESC, id ASC LIMIT 3;",
+          "generated_sql": "SELECT s.name, s.year\nFROM students s\nJOIN enrollments e ON s.id = e.student_id\nJOIN majors m ON e.course_code = m.code\nWHERE m.major = 'Physics'\nORDER BY s.gpa DESC\nLIMIT 3",
+          "correct": false,
+          "executed": false,
+          "execution_status": {
+            "primary": "invalid",
+            "alternate": "invalid"
+          }
+        },
+        {
+          "id": "api_limits_test-006",
+          "question": "For students in year 2 or year 3 who are majoring in Economics, return the 4 lowest GPAs along with each student's id and name. If two students have the same GPA, put the one with the alphabetically earlier name first.",
+          "category": "limits",
+          "reference_sql": "SELECT id, name FROM students WHERE major = 'Economics' AND (year = 2 OR year = 3) ORDER BY gpa ASC, name ASC LIMIT 4;",
+          "generated_sql": "SELECT s.id, s.name, e.gpa\nFROM students s\nJOIN enrollments e ON s.id = e.student_id\nWHERE e.year BETWEEN 2 AND 3\n  AND s.major = 'Economics'\nORDER BY e.gpa DESC, s.name ASC\nLIMIT 4;",
+          "correct": false,
+          "executed": false,
+          "execution_status": {
+            "primary": "invalid",
+            "alternate": "invalid"
+          }
+        },
+        {
+          "id": "api_limits_test-007",
+          "question": "Show the top 2 Mathematics students by year, using the highest year first and then the highest GPA as the tie-breaker. Return each student's name, major, and GPA.",
+          "category": "limits",
+          "reference_sql": "SELECT name, major, gpa FROM students WHERE major = 'Mathematics' ORDER BY year DESC, gpa DESC LIMIT 2;",
+          "generated_sql": "SELECT s.name, s.major, e.gpa\nFROM students s\nJOIN enrollments e ON s.id = e.student_id\nWHERE s.major = 'Mathematics'\nORDER BY e.year DESC, e.gpa DESC\nLIMIT 2",
+          "correct": false,
+          "executed": false,
+          "execution_status": {
+            "primary": "invalid",
+            "alternate": "invalid"
+          }
+        },
+        {
+          "id": "api_exclusions_test-001",
+          "question": "List the names of all Computer Science students whose GPA is not 3.2, 3.5, or 3.8, ordered by GPA from highest to lowest and then by name alphabetically.",
+          "category": "exclusions",
+          "reference_sql": "SELECT name FROM students WHERE major = 'Computer Science' AND gpa NOT IN (3.2, 3.5, 3.8) ORDER BY gpa DESC, name ASC;",
+          "generated_sql": "SELECT s.name\nFROM students s\nJOIN enrollments e ON s.id = e.student_id\nWHERE s.major = 'Computer Science'\n  AND e.gpa NOT IN (3.2, 3.5, 3.8)\nORDER BY e.gpa DESC, s.name ASC;",
+          "correct": false,
+          "executed": false,
+          "execution_status": {
+            "primary": "invalid",
+            "alternate": "invalid"
+          }
+        },
+        {
+          "id": "api_exclusions_test-002",
+          "question": "Which Biology students are in year 2 through year 4, but have a GPA outside the closed range from 2.4 to 3.0 inclusive? Return their id, name, and GPA, sorted by year ascending and then id ascending.",
+          "category": "exclusions",
+          "reference_sql": "SELECT id, name, gpa FROM students WHERE major = 'Biology' AND year BETWEEN 2 AND 4 AND gpa NOT BETWEEN 2.4 AND 3.0 ORDER BY year ASC, id ASC;",
+          "generated_sql": "SELECT s.id, s.name, e.gpa\nFROM students s\nJOIN enrollments e ON s.id = e.student_id\nWHERE e.year BETWEEN 2 AND 4\n  AND e.gpa NOT BETWEEN 2.4 AND 3.0\nORDER BY s.year ASC, s.id ASC",
+          "correct": false,
+          "executed": false,
+          "execution_status": {
+            "primary": "invalid",
+            "alternate": "invalid"
+          }
+        },
+        {
+          "id": "api_exclusions_test-003",
+          "question": "Show the names and majors of students whose major is not Economics and whose GPA is not equal to 4.0, 3.9, or 3.8. Sort the results by major alphabetically and then by name alphabetically.",
+          "category": "exclusions",
+          "reference_sql": "SELECT name, major FROM students WHERE major != 'Economics' AND gpa NOT IN (4.0, 3.9, 3.8) ORDER BY major ASC, name ASC;",
+          "generated_sql": "SELECT s.name, s.major\nFROM students s\nJOIN enrollments e ON s.id = e.student_id\nWHERE s.major != 'Economics' AND e.gpa != 4.0 AND e.gpa != 3.9 AND e.gpa != 3.8\nORDER BY s.major, s.name;",
+          "correct": false,
+          "executed": false,
+          "execution_status": {
+            "primary": "invalid",
+            "alternate": "invalid"
+          }
+        },
+        {
+          "id": "api_exclusions_test-004",
+          "question": "Find the ids and names of Physics students in year 1 or year 3 whose GPA is not between 2.0 and 2.7 inclusive. Order the rows by GPA from lowest to highest, breaking ties by id.",
+          "category": "exclusions",
+          "reference_sql": "SELECT id, name FROM students WHERE major = 'Physics' AND year IN (1, 3) AND gpa NOT BETWEEN 2.0 AND 2.7 ORDER BY gpa ASC, id ASC;",
+          "generated_sql": "SELECT s.id, s.name\nFROM students s\nJOIN enrollments e ON s.id = e.student_id\nWHERE e.course_code = 'Physics'\n  AND e.year BETWEEN 1 AND 3\n  AND s.gpa BETWEEN 2.0 AND 2.7\nORDER BY s.gpa ASC;",
+          "correct": false,
+          "executed": false,
+          "execution_status": {
+            "primary": "invalid",
+            "alternate": "invalid"
+          }
+        },
+        {
+          "id": "api_exclusions_test-006",
+          "question": "Show each student's id, name, and major for students in year 4 whose GPA is not between 2.8 and 3.2 inclusive, ordered by id from smallest to largest.",
+          "category": "exclusions",
+          "reference_sql": "SELECT id, name, major FROM students WHERE year = 4 AND gpa NOT BETWEEN 2.8 AND 3.2 ORDER BY id ASC;",
+          "generated_sql": "SELECT s.id, s.name, s.major\nFROM students s\nJOIN enrollments e ON s.id = e.student_id\nWHERE e.year = 4\n  AND s.gpa BETWEEN 2.8 AND 3.2\nORDER BY s.id ASC;",
+          "correct": false,
+          "executed": false,
+          "execution_status": {
+            "primary": "invalid",
+            "alternate": "invalid"
+          }
+        },
+        {
+          "id": "api_exclusions_test-007",
+          "question": "Return the names and GPAs of Biology students whose year is not 1, 2, or 3, with results sorted by GPA ascending and then by name descending.",
+          "category": "exclusions",
+          "reference_sql": "SELECT name, gpa FROM students WHERE major = 'Biology' AND year NOT IN (1, 2, 3) ORDER BY gpa ASC, name DESC;",
+          "generated_sql": "SELECT s.name, s.gpa\nFROM students s\nJOIN enrollments e ON s.id = e.student_id\nWHERE e.year NOT IN (1, 2, 3)\nORDER BY s.gpa ASC, s.name DESC;",
+          "correct": false,
+          "executed": false,
+          "execution_status": {
+            "primary": "invalid",
+            "alternate": "invalid"
+          }
+        },
+        {
+          "id": "api_exclusions_test-005",
+          "question": "List the names and GPAs of students who are not Economics majors and whose GPA is not between 2.6 and 3.4 inclusive. Sort the results by GPA from highest to lowest, and if two students have the same GPA, put the name that comes first alphabetically first.",
+          "category": "exclusions",
+          "reference_sql": "SELECT name, gpa FROM students WHERE major != 'Economics' AND gpa NOT BETWEEN 2.6 AND 3.4 ORDER BY gpa DESC, name ASC;",
+          "generated_sql": "SELECT s.name, s.gpa\nFROM students s\nJOIN enrollments e ON s.id = e.student_id\nWHERE s.major != 'Economics'\n  AND s.gpa BETWEEN 2.6 AND 3.4\nORDER BY s.gpa DESC, s.name ASC;",
+          "correct": false,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_disjunctive_filters_test-001",
+          "question": "List the names and GPAs of students who are either Computer Science majors with a GPA of at least 3.5, or Biology majors in year 4 with a GPA of at least 3.2. Sort the results by GPA from highest to lowest, and if two students have the same GPA, sort by name alphabetically.",
+          "category": "compound_filters",
+          "reference_sql": "SELECT name, gpa FROM students WHERE (major = 'Computer Science' AND gpa >= 3.5) OR (major = 'Biology' AND year = 4 AND gpa >= 3.2) ORDER BY gpa DESC, name ASC;",
+          "generated_sql": "SELECT s.name, s.gpa\nFROM students s\nJOIN enrollments e ON s.id = e.student_id\nWHERE s.major = 'Computer Science' OR s.major = 'Biology' AND e.year = 4\nORDER BY s.gpa DESC, s.name ASC;",
+          "correct": false,
+          "executed": false,
+          "execution_status": {
+            "primary": "invalid",
+            "alternate": "invalid"
+          }
+        },
+        {
+          "id": "api_disjunctive_filters_test-003",
+          "question": "Show every column for students whose major is Physics and whose GPA is at least 3.8, or whose major is Computer Science and whose year is 1 or 2 with a GPA of at least 3.4. Order the output by major alphabetically, then by GPA descending, then by name ascending.",
+          "category": "compound_filters",
+          "reference_sql": "SELECT id, name, major, year, gpa FROM students WHERE (major = 'Physics' AND gpa >= 3.8) OR (major = 'Computer Science' AND year IN (1, 2) AND gpa >= 3.4) ORDER BY major ASC, gpa DESC, name ASC;",
+          "generated_sql": "SELECT *\nFROM students\nWHERE major = 'Physics' OR major = 'Computer Science'\n  AND gpa >= 3.8\n  AND (year = 1 OR year = 2)\nORDER BY major ASC, gpa DESC, name ASC;",
+          "correct": false,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_disjunctive_filters_test-002",
+          "question": "List the names and GPAs of students who are either Economics majors with a GPA of at least 3.2, or Mathematics majors in year 3 or 4 with a GPA of at least 3.0. Sort the results by GPA from highest to lowest, then by name alphabetically.",
+          "category": "compound_filters",
+          "reference_sql": "SELECT name, gpa FROM students WHERE (major = 'Economics' AND gpa >= 3.2) OR (major = 'Mathematics' AND year IN (3, 4) AND gpa >= 3.0) ORDER BY gpa DESC, name ASC;",
+          "generated_sql": "SELECT s.name, s.gpa\nFROM students s\nJOIN enrollments e ON s.id = e.student_id\nWHERE s.major = 'Economics' AND e.gpa >= 3.2\n  OR s.major = 'Mathematics' AND e.gpa >= 3.0\nORDER BY s.gpa DESC, s.name ASC;",
+          "correct": false,
+          "executed": false,
+          "execution_status": {
+            "primary": "invalid",
+            "alternate": "invalid"
+          }
+        },
+        {
+          "id": "api_disjunctive_filters_test-004",
+          "question": "Return each student's id, name, major, year, and GPA for students who are either Physics majors with GPA at least 3.6, or Biology majors in year 1 or 2 with GPA between 2.8 and 3.3 inclusive. Order the rows by major alphabetically, then by year ascending, then by GPA descending, and finally by name ascending.",
+          "category": "compound_filters",
+          "reference_sql": "SELECT id, name, major, year, gpa FROM students WHERE (major = 'Physics' AND gpa >= 3.6) OR (major = 'Biology' AND year IN (1, 2) AND gpa BETWEEN 2.8 AND 3.3) ORDER BY major ASC, year ASC, gpa DESC, name ASC;",
+          "generated_sql": "SELECT s.id, s.name, s.major, s.year, e.gpa\nFROM students s\nJOIN enrollments e ON s.id = e.student_id\nWHERE s.major IN ('Physics', 'Biology')\n  AND e.gpa >= 3.6\n  OR (s.major IN ('Biology', 'Physics') AND e.year IN (1, 2))\nORDER BY s.major ASC, s.year ASC, e.gpa DESC, s.name ASC;",
+          "correct": false,
+          "executed": false,
+          "execution_status": {
+            "primary": "invalid",
+            "alternate": "invalid"
+          }
+        },
+        {
+          "id": "api_disjunctive_filters_test-006",
+          "question": "Show each student's id, name, major, year, and GPA for students who are either Physics majors with a GPA above 3.5, or Biology majors in years 2 or 3 with a GPA of at least 3.0. Order the output by major alphabetically, then by year ascending, then by GPA descending, and finally by name ascending.",
+          "category": "compound_filters",
+          "reference_sql": "SELECT id, name, major, year, gpa FROM students WHERE (major = 'Physics' AND gpa > 3.5) OR (major = 'Biology' AND year IN (2, 3) AND gpa >= 3.0) ORDER BY major ASC, year ASC, gpa DESC, name ASC;",
+          "generated_sql": "SELECT s.id, s.name, s.major, s.year, e.gpa\nFROM students s\nJOIN enrollments e ON s.id = e.student_id\nWHERE s.major IN ('Physics', 'Biology')\n  AND e.gpa > 3.5\n  OR (s.major IN ('Biology', 'Chemistry') AND e.year IN (2, 3))\nORDER BY s.major ASC, s.year ASC, e.gpa DESC, s.name ASC;",
+          "correct": false,
+          "executed": false,
+          "execution_status": {
+            "primary": "invalid",
+            "alternate": "invalid"
+          }
+        },
+        {
+          "id": "api_disjunctive_filters_test-007",
+          "question": "Return the names of students who are either Computer Science majors in year 1 or year 4 with a GPA of at least 3.2, or Economics majors with a GPA between 3.6 and 4.0 inclusive. Sort the names in ascending order.",
+          "category": "compound_filters",
+          "reference_sql": "SELECT name FROM students WHERE (major = 'Computer Science' AND year IN (1, 4) AND gpa >= 3.2) OR (major = 'Economics' AND gpa BETWEEN 3.6 AND 4.0) ORDER BY name ASC;",
+          "generated_sql": "SELECT s.name\nFROM students s\nJOIN enrollments e ON s.id = e.student_id\nWHERE s.major = 'Computer Science' AND e.year = 1 OR s.major = 'Computer Science' AND e.year = 4\n  OR s.major = 'Economics' AND e.gpa BETWEEN 3.6 AND 4.0\nORDER BY s.name ASC;",
+          "correct": false,
+          "executed": false,
+          "execution_status": {
+            "primary": "invalid",
+            "alternate": "invalid"
+          }
+        },
+        {
+          "id": "api_disjunctive_filters_test-005",
+          "question": "List the names and GPAs of students who either are Mathematics majors with a GPA of at least 3.7 and are in year 2 or 3, or are Physics majors with a GPA of at least 3.4 and are in year 4. Sort the results by GPA from highest to lowest, then by name alphabetically.",
+          "category": "compound_filters",
+          "reference_sql": "SELECT name, gpa FROM students WHERE (major = 'Mathematics' AND year IN (2, 3) AND gpa >= 3.7) OR (major = 'Physics' AND year = 4 AND gpa >= 3.4) ORDER BY gpa DESC, name ASC;",
+          "generated_sql": "SELECT s.name, s.gpa\nFROM students s\nJOIN enrollments e ON s.id = e.student_id\nWHERE s.major IN ('Mathematics', 'Physics')\n  AND e.year IN (2, 3)\n  AND (s.gpa >= 3.7 OR s.gpa >= 3.4)\nORDER BY s.gpa DESC, s.name ASC;",
+          "correct": false,
+          "executed": false,
+          "execution_status": {
+            "primary": "invalid",
+            "alternate": "invalid"
+          }
+        },
+        {
+          "id": "api_group_filters_test-001",
+          "question": "Which majors have at least 3 students with year between 2 and 4 inclusive and GPA at least 3.2, and among those majors, only return the major and student count for groups whose average GPA is at least 3.5? Sort the results by student count descending, then major ascending.",
+          "category": "compound_filters",
+          "reference_sql": "SELECT major, COUNT(*) AS student_count FROM students WHERE year BETWEEN 2 AND 4 AND gpa >= 3.2 GROUP BY major HAVING COUNT(*) >= 3 AND AVG(gpa) >= 3.5 ORDER BY student_count DESC, major ASC;",
+          "generated_sql": "SELECT major, COUNT(*) AS student_count\nFROM students\nJOIN enrollments ON students.id = enrollments.student_id\nWHERE year BETWEEN 2 AND 4\n  AND gpa >= 3.2\nGROUP BY major\nHAVING COUNT(*) >= 3\nORDER BY student_count DESC, major ASC;",
+          "correct": false,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_group_filters_test-002",
+          "question": "For each class year, find the years that have more than 2 students majoring in Computer Science, Economics, or Mathematics with GPA between 2.8 and 4.0 inclusive, and keep only the years whose average GPA is at least 3.1. Return the year and the number of matching students, ordered by year ascending.",
+          "category": "compound_filters",
+          "reference_sql": "SELECT year, COUNT(*) AS student_count FROM students WHERE major IN ('Computer Science', 'Economics', 'Mathematics') AND gpa BETWEEN 2.8 AND 4.0 GROUP BY year HAVING COUNT(*) > 2 AND AVG(gpa) >= 3.1 ORDER BY year ASC;",
+          "generated_sql": "SELECT year, COUNT(*) AS num_students\nFROM enrollments\nJOIN students ON enrollments.student_id = students.id\nWHERE major IN ('Computer Science', 'Economics', 'Mathematics')\n  AND gpa BETWEEN 2.8 AND 4.0\n  AND AVG(gpa) >= 3.1\nGROUP BY year\nORDER BY year ASC",
+          "correct": false,
+          "executed": false,
+          "execution_status": {
+            "primary": "invalid",
+            "alternate": "invalid"
+          }
+        },
+        {
+          "id": "api_group_filters_test-003",
+          "question": "List the majors that have at least 2 students in year 1 or 2 with GPA strictly above 3.0, but only if the average GPA for that major is at most 3.7. Show the major and the average GPA, and sort by average GPA descending, then major ascending.",
+          "category": "compound_filters",
+          "reference_sql": "SELECT major, AVG(gpa) AS avg_gpa FROM students WHERE year IN (1, 2) AND gpa > 3.0 GROUP BY major HAVING COUNT(*) >= 2 AND AVG(gpa) <= 3.7 ORDER BY avg_gpa DESC, major ASC;",
+          "generated_sql": "SELECT m.major, AVG(e.gpa) AS avg_gpa\nFROM students s\nJOIN enrollments e ON s.id = e.student_id\nJOIN majors m ON s.major = m.id\nWHERE e.year BETWEEN 1 AND 4\n  AND s.gpa > 3.0\n  AND m.average_gpa <= 3.7\nGROUP BY m.major\nORDER BY avg_gpa DESC, m.major ASC;",
+          "correct": false,
+          "executed": false,
+          "execution_status": {
+            "primary": "invalid",
+            "alternate": "invalid"
+          }
+        },
+        {
+          "id": "api_group_filters_test-004",
+          "question": "Among students in year 3 or 4, find each major that has at least 2 students with GPA between 3.0 and 4.0 inclusive, and where the average GPA for that major in this filtered set is at least 3.4. Return the major and the number of students, ordered by the student count from highest to lowest, then major alphabetically.",
+          "category": "compound_filters",
+          "reference_sql": "SELECT major, COUNT(*) AS student_count FROM students WHERE year BETWEEN 3 AND 4 AND gpa BETWEEN 3.0 AND 4.0 GROUP BY major HAVING COUNT(*) >= 2 AND AVG(gpa) >= 3.4 ORDER BY student_count DESC, major ASC;",
+          "generated_sql": "SELECT major, COUNT(*) AS student_count\nFROM students\nWHERE year IN (3, 4)\nGROUP BY major\nHAVING COUNT(*) >= 2\nORDER BY student_count DESC, major ASC",
+          "correct": false,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_group_filters_test-006",
+          "question": "For each academic year, find the years that have more than 1 Biology, Physics, or Mathematics student with GPA of at least 2.9, and whose average GPA across those students is at most 3.6. Return the year and the average GPA, sorted by year from smallest to largest.",
+          "category": "compound_filters",
+          "reference_sql": "SELECT year, AVG(gpa) AS avg_gpa FROM students WHERE major IN ('Biology', 'Physics', 'Mathematics') AND gpa >= 2.9 GROUP BY year HAVING COUNT(*) > 1 AND AVG(gpa) <= 3.6 ORDER BY year ASC;",
+          "generated_sql": "SELECT year, AVG(gpa) FROM students WHERE major = 'Biology' OR major = 'Physics' OR major = 'Mathematics' AND gpa >= 2.9 GROUP BY year ORDER BY year ASC",
+          "correct": false,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_group_filters_test-007",
+          "question": "List the majors that have at least 3 students from years 3 through 4 with GPA above 3.1, and whose average GPA for those students is at least 3.5. Show the major and the number of matching students, ordered by major in reverse alphabetical order.",
+          "category": "compound_filters",
+          "reference_sql": "SELECT major, COUNT(*) AS student_count FROM students WHERE year BETWEEN 3 AND 4 AND gpa > 3.1 GROUP BY major HAVING COUNT(*) >= 3 AND AVG(gpa) >= 3.5 ORDER BY major DESC;",
+          "generated_sql": "SELECT major, COUNT(*) AS num_students\nFROM students\nJOIN enrollments ON students.id = enrollments.student_id\nWHERE year BETWEEN 3 AND 4\n  AND gpa > 3.1\nGROUP BY major\nHAVING num_students >= 3\nORDER BY major DESC, num_students DESC",
+          "correct": false,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_group_filters_test-005",
+          "question": "Among students in Computer Science, Economics, or Mathematics who are in year 2 through year 4 and have a GPA of at least 3.0, which majors have at least 2 students and an average GPA below 3.6? Return each qualifying major with its student count, ordered by the count from highest to lowest, then by major alphabetically.",
+          "category": "compound_filters",
+          "reference_sql": "SELECT major, COUNT(*) AS student_count FROM students WHERE major IN ('Computer Science', 'Economics', 'Mathematics') AND year BETWEEN 2 AND 4 AND gpa >= 3.0 GROUP BY major HAVING COUNT(*) >= 2 AND AVG(gpa) < 3.6 ORDER BY student_count DESC, major ASC;",
+          "generated_sql": "SELECT major, COUNT(*) AS student_count\nFROM students\nJOIN enrollments ON students.id = enrollments.student_id\nWHERE major IN ('Computer Science', 'Economics', 'Mathematics')\n  AND year BETWEEN 2 AND 4\n  AND gpa >= 3.0\nGROUP BY major\nORDER BY student_count DESC, major ASC",
+          "correct": false,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_excluded_ranges_test-001",
+          "question": "Which Biology majors are in year 3 or 4 and have a GPA not between 2.4 and 3.1 inclusive? Return each student's name and GPA, sorted by GPA from highest to lowest, then name alphabetically.",
+          "category": "compound_filters",
+          "reference_sql": "SELECT name, gpa FROM students WHERE major = 'Biology' AND year IN (3, 4) AND gpa NOT BETWEEN 2.4 AND 3.1 ORDER BY gpa DESC, name ASC;",
+          "generated_sql": "SELECT s.name, e.gpa\nFROM students s\nJOIN enrollments e ON s.id = e.student_id\nWHERE e.year = 3 OR e.year = 4\n  AND s.major = 'Biology'\n  AND e.gpa BETWEEN 2.4 AND 3.1\nORDER BY e.gpa DESC, s.name ASC",
+          "correct": false,
+          "executed": false,
+          "execution_status": {
+            "primary": "invalid",
+            "alternate": "invalid"
+          }
+        },
+        {
+          "id": "api_excluded_ranges_test-002",
+          "question": "List the Computer Science students whose year is 2 and whose GPA is not between 3.0 and 3.6 inclusive. Show their id, name, and year, ordered by id ascending.",
+          "category": "compound_filters",
+          "reference_sql": "SELECT id, name, year FROM students WHERE major = 'Computer Science' AND year = 2 AND gpa NOT BETWEEN 3.0 AND 3.6 ORDER BY id ASC;",
+          "generated_sql": "SELECT s.id, s.name, s.year FROM students s JOIN enrollments e ON s.id = e.student_id WHERE s.major = 'Computer Science' AND e.year = 2 AND s.gpa BETWEEN 3.0 AND 3.6 ORDER BY s.id ASC",
+          "correct": false,
+          "executed": false,
+          "execution_status": {
+            "primary": "invalid",
+            "alternate": "invalid"
+          }
+        },
+        {
+          "id": "api_excluded_ranges_test-004",
+          "question": "For Physics students in year 1 or year 2, give the id, name, and GPA when the GPA is not between 1.9 and 2.5 inclusive. Order the results by year ascending, then GPA descending, then id ascending.",
+          "category": "compound_filters",
+          "reference_sql": "SELECT id, name, gpa FROM students WHERE major = 'Physics' AND year IN (1, 2) AND gpa NOT BETWEEN 1.9 AND 2.5 ORDER BY year ASC, gpa DESC, id ASC;",
+          "generated_sql": "SELECT s.id, s.name, s.gpa\nFROM students s\nJOIN enrollments e ON s.id = e.student_id\nWHERE s.major = 'Physics' AND e.year BETWEEN 1 AND 2\n  AND s.gpa NOT BETWEEN 1.9 AND 2.5\nORDER BY s.year ASC, s.gpa DESC, s.id ASC;",
+          "correct": false,
+          "executed": false,
+          "execution_status": {
+            "primary": "invalid",
+            "alternate": "invalid"
+          }
+        },
+        {
+          "id": "api_excluded_ranges_test-003",
+          "question": "Among Economics majors in year 4, list each student's id, name, and GPA, but exclude anyone whose GPA is between 2.2 and 3.4 inclusive. Sort the results by GPA from highest to lowest, then by id from lowest to highest.",
+          "category": "compound_filters",
+          "reference_sql": "SELECT id, name, gpa FROM students WHERE major = 'Economics' AND year = 4 AND gpa NOT BETWEEN 2.2 AND 3.4 ORDER BY gpa DESC, id ASC;",
+          "generated_sql": "SELECT s.id, s.name, s.gpa\nFROM students s\nJOIN enrollments e ON s.id = e.student_id\nWHERE s.major = 'Economics' AND e.year = 4\n  AND s.gpa BETWEEN 2.2 AND 3.4\nORDER BY s.gpa DESC, s.id ASC;",
+          "correct": false,
+          "executed": false,
+          "execution_status": {
+            "primary": "invalid",
+            "alternate": "invalid"
+          }
+        },
+        {
+          "id": "api_excluded_ranges_test-006",
+          "question": "Which student IDs, names, and years belong to Economics majors in year 3 whose GPA is not between 2.6 and 3.2 inclusive? Return the rows ordered by year ascending, then ID ascending.",
+          "category": "compound_filters",
+          "reference_sql": "SELECT id, name, year FROM students WHERE major = 'Economics' AND year = 3 AND gpa NOT BETWEEN 2.6 AND 3.2 ORDER BY year ASC, id ASC;",
+          "generated_sql": "SELECT s.id, s.name, s.year\nFROM students s\nJOIN enrollments e ON s.id = e.student_id\nWHERE e.major = 'Economics' AND e.year = 3\n  AND s.gpa BETWEEN 2.6 AND 3.2\nORDER BY s.year ASC, s.id ASC",
+          "correct": false,
+          "executed": false,
+          "execution_status": {
+            "primary": "invalid",
+            "alternate": "invalid"
+          }
+        },
+        {
+          "id": "api_excluded_ranges_test-005",
+          "question": "List the names and GPAs of Mathematics majors in year 1 or year 4 whose GPA is not between 2.0 and 3.0 inclusive, and sort the results by GPA ascending, then name ascending.",
+          "category": "compound_filters",
+          "reference_sql": "SELECT name, gpa FROM students WHERE major = 'Mathematics' AND year IN (1, 4) AND gpa NOT BETWEEN 2.0 AND 3.0 ORDER BY gpa ASC, name ASC;",
+          "generated_sql": "SELECT s.name, s.gpa\nFROM students s\nJOIN enrollments e ON s.id = e.student_id\nWHERE s.major = 'Mathematics' AND e.year BETWEEN 1 AND 4\n  AND s.gpa BETWEEN 2.0 AND 3.0\nORDER BY s.gpa ASC, s.name ASC;",
+          "correct": false,
+          "executed": false,
+          "execution_status": {
+            "primary": "invalid",
+            "alternate": "invalid"
+          }
+        },
+        {
+          "id": "join-test-001",
+          "question": "How many Computer Science students are enrolled in at least two different courses?",
+          "category": "joins",
+          "reference_sql": "SELECT COUNT(*) FROM (SELECT s.id FROM students AS s JOIN enrollments AS e ON s.id = e.student_id WHERE s.major = 'Computer Science' GROUP BY s.id HAVING COUNT(DISTINCT e.course_code) >= 2) AS multi_course_students;",
+          "generated_sql": "SELECT COUNT(DISTINCT course_code) FROM enrollments WHERE major = 'Computer Science' GROUP BY course_code HAVING COUNT(DISTINCT course_code) >= 2",
+          "correct": false,
+          "executed": false,
+          "execution_status": {
+            "primary": "invalid",
+            "alternate": "invalid"
+          }
+        },
+        {
+          "id": "join-test-002",
+          "question": "List the names of Computer Science students who are not enrolled in any course.",
+          "category": "joins",
+          "reference_sql": "SELECT s.name FROM students AS s LEFT JOIN enrollments AS e ON s.id = e.student_id WHERE s.major = 'Computer Science' AND e.student_id IS NULL;",
+          "generated_sql": "SELECT s.name FROM students s JOIN enrollments e ON s.id = e.student_id WHERE e.course_code IS NULL",
+          "correct": false,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "join-test-003",
+          "question": "How many Mathematics students are enrolled in at least two different courses?",
+          "category": "joins",
+          "reference_sql": "SELECT COUNT(*) FROM (SELECT s.id FROM students AS s JOIN enrollments AS e ON s.id = e.student_id WHERE s.major = 'Mathematics' GROUP BY s.id HAVING COUNT(DISTINCT e.course_code) >= 2) AS multi_course_students;",
+          "generated_sql": "SELECT COUNT(DISTINCT course_code) FROM enrollments WHERE major = 'Mathematics' GROUP BY course_code HAVING COUNT(DISTINCT course_code) >= 2",
+          "correct": false,
+          "executed": false,
+          "execution_status": {
+            "primary": "invalid",
+            "alternate": "invalid"
+          }
+        },
+        {
+          "id": "join-test-004",
+          "question": "List the names of Mathematics students who are not enrolled in any course.",
+          "category": "joins",
+          "reference_sql": "SELECT s.name FROM students AS s LEFT JOIN enrollments AS e ON s.id = e.student_id WHERE s.major = 'Mathematics' AND e.student_id IS NULL;",
+          "generated_sql": "SELECT s.name FROM students s JOIN enrollments e ON s.id = e.student_id WHERE s.major = 'Mathematics' AND e.course_code IS NULL",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "join-test-005",
+          "question": "How many Biology students are enrolled in at least two different courses?",
+          "category": "joins",
+          "reference_sql": "SELECT COUNT(*) FROM (SELECT s.id FROM students AS s JOIN enrollments AS e ON s.id = e.student_id WHERE s.major = 'Biology' GROUP BY s.id HAVING COUNT(DISTINCT e.course_code) >= 2) AS multi_course_students;",
+          "generated_sql": "SELECT COUNT(DISTINCT course_code) FROM enrollments WHERE major = 'Biology' GROUP BY course_code HAVING COUNT(DISTINCT course_code) >= 2",
+          "correct": false,
+          "executed": false,
+          "execution_status": {
+            "primary": "invalid",
+            "alternate": "invalid"
+          }
+        },
+        {
+          "id": "join-test-006",
+          "question": "List the names of Biology students who are not enrolled in any course.",
+          "category": "joins",
+          "reference_sql": "SELECT s.name FROM students AS s LEFT JOIN enrollments AS e ON s.id = e.student_id WHERE s.major = 'Biology' AND e.student_id IS NULL;",
+          "generated_sql": "SELECT s.name FROM students s JOIN enrollments e ON s.id = e.student_id WHERE e.course_code IS NULL",
+          "correct": false,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "join-test-007",
+          "question": "How many Economics students are enrolled in at least two different courses?",
+          "category": "joins",
+          "reference_sql": "SELECT COUNT(*) FROM (SELECT s.id FROM students AS s JOIN enrollments AS e ON s.id = e.student_id WHERE s.major = 'Economics' GROUP BY s.id HAVING COUNT(DISTINCT e.course_code) >= 2) AS multi_course_students;",
+          "generated_sql": "SELECT COUNT(DISTINCT course_code) FROM enrollments WHERE major = 'Economics' GROUP BY course_code HAVING COUNT(DISTINCT course_code) >= 2",
+          "correct": false,
+          "executed": false,
+          "execution_status": {
+            "primary": "invalid",
+            "alternate": "invalid"
+          }
+        },
+        {
+          "id": "join-test-008",
+          "question": "List the names of Economics students who are not enrolled in any course.",
+          "category": "joins",
+          "reference_sql": "SELECT s.name FROM students AS s LEFT JOIN enrollments AS e ON s.id = e.student_id WHERE s.major = 'Economics' AND e.student_id IS NULL;",
+          "generated_sql": "SELECT s.name FROM students s JOIN enrollments e ON s.id = e.student_id WHERE e.course_code IS NULL",
+          "correct": false,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "join-test-009",
+          "question": "How many Physics students are enrolled in at least two different courses?",
+          "category": "joins",
+          "reference_sql": "SELECT COUNT(*) FROM (SELECT s.id FROM students AS s JOIN enrollments AS e ON s.id = e.student_id WHERE s.major = 'Physics' GROUP BY s.id HAVING COUNT(DISTINCT e.course_code) >= 2) AS multi_course_students;",
+          "generated_sql": "SELECT COUNT(DISTINCT course_code) FROM enrollments WHERE major = 'Physics' GROUP BY course_code HAVING COUNT(DISTINCT course_code) >= 2",
+          "correct": false,
+          "executed": false,
+          "execution_status": {
+            "primary": "invalid",
+            "alternate": "invalid"
+          }
+        },
+        {
+          "id": "join-test-010",
+          "question": "List the names of Physics students who are not enrolled in any course.",
+          "category": "joins",
+          "reference_sql": "SELECT s.name FROM students AS s LEFT JOIN enrollments AS e ON s.id = e.student_id WHERE s.major = 'Physics' AND e.student_id IS NULL;",
+          "generated_sql": "SELECT s.name FROM students s JOIN enrollments e ON s.id = e.student_id WHERE e.course_code IS NULL AND s.major = 'Physics'",
+          "correct": false,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        }
+      ]
+    },
+    "sft": {
+      "source": "runs/sft-joins",
+      "questions": 77,
+      "execution_accuracy": 0.7272727272727273,
+      "execution_success_rate": 0.9090909090909091,
+      "by_category": {
+        "averages": {
+          "questions": 5,
+          "execution_accuracy": 1.0,
+          "execution_success_rate": 1.0
+        },
+        "compound_filters": {
+          "questions": 20,
+          "execution_accuracy": 0.5,
+          "execution_success_rate": 0.9
+        },
+        "counting": {
+          "questions": 7,
+          "execution_accuracy": 1.0,
+          "execution_success_rate": 1.0
+        },
+        "exclusions": {
+          "questions": 7,
+          "execution_accuracy": 1.0,
+          "execution_success_rate": 1.0
+        },
+        "filtering": {
+          "questions": 7,
+          "execution_accuracy": 1.0,
+          "execution_success_rate": 1.0
+        },
+        "grouping": {
+          "questions": 7,
+          "execution_accuracy": 0.8571428571428571,
+          "execution_success_rate": 1.0
+        },
+        "joins": {
+          "questions": 10,
+          "execution_accuracy": 0.5,
+          "execution_success_rate": 0.5
+        },
+        "limits": {
+          "questions": 7,
+          "execution_accuracy": 0.5714285714285714,
+          "execution_success_rate": 1.0
+        },
+        "sorting": {
+          "questions": 7,
+          "execution_accuracy": 0.7142857142857143,
+          "execution_success_rate": 1.0
+        }
+      },
+      "predictions": [
+        {
+          "id": "api_filtering_test-002",
+          "question": "List the id, name, and year for students whose year is between 2 and 4 inclusive and whose major is not Physics.",
+          "category": "filtering",
+          "reference_sql": "SELECT id, name, year FROM students WHERE year >= 2 AND year <= 4 AND major <> 'Physics';",
+          "generated_sql": "SELECT id, name, year FROM students WHERE year BETWEEN 2 AND 4 AND major != 'Physics';",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_filtering_test-003",
+          "question": "Show the name and major for every student with a GPA below 3.0 or a year equal to 1.",
+          "category": "filtering",
+          "reference_sql": "SELECT name, major FROM students WHERE gpa < 3.0 OR year = 1;",
+          "generated_sql": "SELECT name, major FROM students WHERE gpa < 3.0 OR year = 1;",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_filtering_test-004",
+          "question": "Find the students whose major is Economics and whose GPA is greater than 2.7 but less than or equal to 3.8. Return their id, name, and GPA.",
+          "category": "filtering",
+          "reference_sql": "SELECT id, name, gpa FROM students WHERE major = 'Economics' AND gpa > 2.7 AND gpa <= 3.8;",
+          "generated_sql": "SELECT id, name, gpa FROM students WHERE major = 'Economics' AND gpa > 2.7 AND gpa <= 3.8;",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_filtering_test-001",
+          "question": "Which students are in Computer Science or Mathematics and have a GPA of at least 3.2? Return each student's name and major, and include only those in year 3 or year 4.",
+          "category": "filtering",
+          "reference_sql": "SELECT name, major FROM students WHERE (major = 'Computer Science' OR major = 'Mathematics') AND gpa >= 3.2 AND year >= 3;",
+          "generated_sql": "SELECT name, major FROM students WHERE major IN ('Computer Science', 'Mathematics') AND gpa >= 3.2 AND year IN (3, 4);",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_filtering_test-005",
+          "question": "Which students are in year 2 or 3 and have a GPA of at least 3.5? Return their name and major.",
+          "category": "filtering",
+          "reference_sql": "SELECT name, major FROM students WHERE year >= 2 AND year <= 3 AND gpa >= 3.5;",
+          "generated_sql": "SELECT name, major FROM students WHERE year BETWEEN 2 AND 3 AND gpa >= 3.5;",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_filtering_test-006",
+          "question": "List the id, name, and GPA for students majoring in Biology whose GPA is below 2.8.",
+          "category": "filtering",
+          "reference_sql": "SELECT id, name, gpa FROM students WHERE major = 'Biology' AND gpa < 2.8;",
+          "generated_sql": "SELECT id, name, gpa FROM students WHERE major = 'Biology' AND gpa < 2.8;",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_filtering_test-007",
+          "question": "Show the name and year of every student who is either a Mathematics major or a Physics major, as long as their year is 4 and their GPA is greater than 3.0.",
+          "category": "filtering",
+          "reference_sql": "SELECT name, year FROM students WHERE (major = 'Mathematics' OR major = 'Physics') AND year = 4 AND gpa > 3.0;",
+          "generated_sql": "SELECT name, year FROM students WHERE (major = 'Mathematics' OR major = 'Physics') AND year = 4 AND gpa > 3.0;",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_counting_test-002",
+          "question": "What is the number of Biology students whose GPA is at least 3.5?",
+          "category": "counting",
+          "reference_sql": "SELECT COUNT(*) FROM students WHERE major = 'Biology' AND gpa >= 3.5;",
+          "generated_sql": "SELECT COUNT(*) FROM students WHERE major = 'Biology' AND gpa >= 3.5;",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_counting_test-003",
+          "question": "Count the students who are either Economics majors in year 4 or Physics majors in year 2.",
+          "category": "counting",
+          "reference_sql": "SELECT COUNT(*) FROM students WHERE (major = 'Economics' AND year = 4) OR (major = 'Physics' AND year = 2);",
+          "generated_sql": "SELECT COUNT(*) FROM students WHERE (major = 'Economics' AND year = 4) OR (major = 'Physics' AND year = 2);",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_counting_test-004",
+          "question": "How many students have a GPA below 3.0 and are not in their first year?",
+          "category": "counting",
+          "reference_sql": "SELECT COUNT(*) FROM students WHERE gpa < 3.0 AND year != 1;",
+          "generated_sql": "SELECT COUNT(*) FROM students WHERE gpa < 3.0 AND year != 1;",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_counting_test-001",
+          "question": "How many students are either Computer Science majors in their third year or Mathematics majors with a GPA of at least 3.8?",
+          "category": "counting",
+          "reference_sql": "SELECT COUNT(*) FROM students WHERE (major = 'Computer Science' AND year = 3) OR (major = 'Mathematics' AND gpa >= 3.8);",
+          "generated_sql": "SELECT COUNT(*) FROM students WHERE (major = 'Computer Science' AND year = 3) OR (major = 'Mathematics' AND gpa >= 3.8);",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_counting_test-005",
+          "question": "How many students are Biology majors with a GPA of at least 3.2 and a year greater than 2?",
+          "category": "counting",
+          "reference_sql": "SELECT COUNT(*) FROM students WHERE major = 'Biology' AND gpa >= 3.2 AND year > 2;",
+          "generated_sql": "SELECT COUNT(*) FROM students WHERE major = 'Biology' AND gpa >= 3.2 AND year > 2;",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_counting_test-006",
+          "question": "Count the students whose major is Computer Science or Physics and whose GPA is below 3.0.",
+          "category": "counting",
+          "reference_sql": "SELECT COUNT(*) FROM students WHERE (major = 'Computer Science' OR major = 'Physics') AND gpa < 3.0;",
+          "generated_sql": "SELECT COUNT(*) FROM students WHERE major IN ('Computer Science', 'Physics') AND gpa < 3.0;",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_counting_test-007",
+          "question": "How many students are in their first or second year and have a major other than Economics?",
+          "category": "counting",
+          "reference_sql": "SELECT COUNT(*) FROM students WHERE year <= 2 AND major != 'Economics';",
+          "generated_sql": "SELECT COUNT(*) FROM students WHERE year IN (1, 2) AND major != 'Economics';",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_averages_test-002",
+          "question": "Find the average GPA for Computer Science students in year 2 or year 4.",
+          "category": "averages",
+          "reference_sql": "SELECT AVG(gpa) FROM students WHERE major = 'Computer Science' AND (year = 2 OR year = 4);",
+          "generated_sql": "SELECT AVG(gpa) FROM students WHERE major = 'Computer Science' AND (year = 2 OR year = 4);",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_averages_test-003",
+          "question": "Among students majoring in Economics, what is the average GPA for those whose GPA is at least 3.0?",
+          "category": "averages",
+          "reference_sql": "SELECT AVG(gpa) FROM students WHERE major = 'Economics' AND gpa >= 3.0;",
+          "generated_sql": "SELECT AVG(gpa) FROM students WHERE major = 'Economics' AND gpa >= 3.0;",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_averages_test-004",
+          "question": "Among students whose major is Mathematics or Physics, what is the average GPA for those in year 1 or year 2 with GPA below 3.5?",
+          "category": "averages",
+          "reference_sql": "SELECT AVG(gpa) FROM students WHERE (major = 'Mathematics' OR major = 'Physics') AND year <= 2 AND gpa < 3.5;",
+          "generated_sql": "SELECT AVG(gpa) FROM students WHERE (major = 'Mathematics' OR major = 'Physics') AND year IN (1, 2) AND gpa < 3.5;",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_averages_test-007",
+          "question": "Among Mathematics students, what is the average GPA for those in year 1 or year 2?",
+          "category": "averages",
+          "reference_sql": "SELECT AVG(gpa) FROM students WHERE major = 'Mathematics' AND year <= 2;",
+          "generated_sql": "SELECT AVG(gpa) FROM students WHERE major = 'Mathematics' AND year BETWEEN 1 AND 2;",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_averages_test-006",
+          "question": "Find the average GPA for students majoring in Physics or Mathematics whose year is exactly 1 or 2 and whose GPA is below 3.2.",
+          "category": "averages",
+          "reference_sql": "SELECT AVG(gpa) FROM students WHERE (major = 'Physics' OR major = 'Mathematics') AND (year = 1 OR year = 2) AND gpa < 3.2;",
+          "generated_sql": "SELECT AVG(gpa) FROM students WHERE major IN ('Physics', 'Mathematics') AND year IN (1, 2) AND gpa < 3.2;",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_grouping_test-002",
+          "question": "Among students in year 4, what is the average GPA for each major? Show the major and the average GPA, include only majors with at least one year-4 student, and order the rows by average GPA from highest to lowest, then by major name ascending.",
+          "category": "grouping",
+          "reference_sql": "SELECT major, AVG(gpa) AS avg_gpa FROM students WHERE year = 4 GROUP BY major ORDER BY avg_gpa DESC, major ASC;",
+          "generated_sql": "SELECT major, AVG(gpa) AS avg_gpa FROM students WHERE year = 4 GROUP BY major HAVING COUNT(*) >= 1 ORDER BY avg_gpa DESC, major ASC;",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_grouping_test-003",
+          "question": "For each year, count how many students are majoring in Computer Science or Mathematics and have a GPA below 3.5. Return the year and the count, include only years that have qualifying students, and sort by year in ascending order.",
+          "category": "grouping",
+          "reference_sql": "SELECT year, COUNT(*) AS student_count FROM students WHERE (major = 'Computer Science' OR major = 'Mathematics') AND gpa < 3.5 GROUP BY year ORDER BY year ASC;",
+          "generated_sql": "SELECT year, COUNT(*) AS student_count FROM students WHERE major IN ('Computer Science', 'Mathematics') AND gpa < 3.5 GROUP BY year ORDER BY year ASC;",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_grouping_test-004",
+          "question": "How many students are there in each major among those whose year is 2 or 3 and whose GPA is between 2.5 and 3.8 inclusive? Return the major and the count, keep only majors with matching students, and order the results by major name alphabetically.",
+          "category": "grouping",
+          "reference_sql": "SELECT major, COUNT(*) AS student_count FROM students WHERE year IN (2, 3) AND gpa BETWEEN 2.5 AND 3.8 GROUP BY major ORDER BY major ASC;",
+          "generated_sql": "SELECT major, COUNT(*) AS student_count FROM students WHERE year IN (2, 3) AND gpa BETWEEN 2.5 AND 3.8 GROUP BY major ORDER BY major ASC;",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_grouping_test-001",
+          "question": "Among students in Biology, Economics, or Physics who are in their second, third, or fourth year and have a GPA of at least 3.0, what is the average GPA for each year? Return the year and the average GPA, sorted by year from lowest to highest.",
+          "category": "grouping",
+          "reference_sql": "SELECT year, AVG(gpa) AS avg_gpa FROM students WHERE major IN ('Biology', 'Economics', 'Physics') AND year >= 2 AND gpa >= 3.0 GROUP BY year ORDER BY year ASC;",
+          "generated_sql": "SELECT year, AVG(gpa) AS avg_gpa FROM students WHERE major IN ('Biology', 'Economics', 'Physics') AND year IN (2, 3, 4) AND gpa >= 3.0 GROUP BY year ORDER BY year ASC;",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_grouping_test-005",
+          "question": "For each major, how many students have a GPA of at least 3.2 and are in either year 1 or year 4? Return the major and the count, sorted by the count from highest to lowest, then major alphabetically.",
+          "category": "grouping",
+          "reference_sql": "SELECT major, COUNT(*) AS student_count FROM students WHERE gpa >= 3.2 AND (year = 1 OR year = 4) GROUP BY major ORDER BY student_count DESC, major ASC;",
+          "generated_sql": "SELECT major, COUNT(*) AS student_count FROM students WHERE gpa >= 3.2 AND (year = 1 OR year = 4) GROUP BY major ORDER BY student_count DESC, major ASC;",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_grouping_test-007",
+          "question": "For each major, count the students whose year is not 2 and whose GPA is between 2.8 and 4.0 inclusive. Show the major and the count, and sort the results by major in reverse alphabetical order.",
+          "category": "grouping",
+          "reference_sql": "SELECT major, COUNT(*) AS student_count FROM students WHERE year != 2 AND gpa BETWEEN 2.8 AND 4.0 GROUP BY major ORDER BY major DESC;",
+          "generated_sql": "SELECT major, COUNT(*) AS student_count FROM students WHERE year != 2 AND gpa BETWEEN 2.8 AND 4.0 GROUP BY major ORDER BY major DESC;",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_grouping_test-006",
+          "question": "For students in Biology, Economics, or Physics with GPA at least 3.0, what is the average GPA for each year from 2 through 4? Return one row per year that appears among the matching students, sorted by year ascending.",
+          "category": "grouping",
+          "reference_sql": "SELECT year, AVG(gpa) AS avg_gpa FROM students WHERE major IN ('Biology', 'Economics', 'Physics') AND gpa >= 3.0 AND year BETWEEN 2 AND 4 GROUP BY year ORDER BY year ASC;",
+          "generated_sql": "SELECT year, AVG(gpa) AS avg_gpa FROM students WHERE major IN ('Biology', 'Economics', 'Physics') AND gpa >= 3.0 GROUP BY year ORDER BY year ASC;",
+          "correct": false,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_sorting_test-003",
+          "question": "Find every Economics student in year 4 or any Mathematics student with a GPA of 3.5 or higher. Return id, name, major, and year, and sort the results by major alphabetically, then year descending, then id ascending.",
+          "category": "sorting",
+          "reference_sql": "SELECT id, name, major, year FROM students WHERE (major = 'Economics' AND year = 4) OR (major = 'Mathematics' AND gpa >= 3.5) ORDER BY major ASC, year DESC, id ASC;",
+          "generated_sql": "SELECT id, name, major, year FROM students WHERE (major = 'Economics' AND year = 4) OR (major = 'Mathematics' AND gpa >= 3.5);",
+          "correct": false,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_sorting_test-004",
+          "question": "Return all Physics students whose GPA is between 2.7 and 3.8 inclusive and whose name is not 'Alex'. Show name, year, and gpa, ordered by gpa ascending, then year descending, then name ascending.",
+          "category": "sorting",
+          "reference_sql": "SELECT name, year, gpa FROM students WHERE major = 'Physics' AND gpa >= 2.7 AND gpa <= 3.8 AND name <> 'Alex' ORDER BY gpa ASC, year DESC, name ASC;",
+          "generated_sql": "SELECT name, year, gpa FROM students WHERE major = 'Physics' AND gpa BETWEEN 2.7 AND 3.8 AND name != 'Alex' ORDER BY gpa ASC, year DESC, name ASC;",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_sorting_test-001",
+          "question": "List every Computer Science student who is in year 2 or year 3 and has a GPA of at least 3.2. Return each student's id, name, year, and gpa, and sort the results by year ascending, then gpa descending, then name ascending as a final tie-breaker.",
+          "category": "sorting",
+          "reference_sql": "SELECT id, name, year, gpa FROM students WHERE major = 'Computer Science' AND year IN (2, 3) AND gpa >= 3.2 ORDER BY year ASC, gpa DESC, name ASC;",
+          "generated_sql": "SELECT id, name, year, gpa FROM students WHERE major = 'Computer Science' AND year BETWEEN 2 AND 3 AND gpa >= 3.2 ORDER BY year ASC, gpa DESC, name ASC;",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_sorting_test-002",
+          "question": "Show all Biology or Physics students whose GPA is below 3.0 or whose year is 4. Return their name, major, gpa, and year, and order the rows by major descending, then gpa ascending, then id ascending to break any ties.",
+          "category": "sorting",
+          "reference_sql": "SELECT name, major, gpa, year FROM students WHERE (major = 'Biology' OR major = 'Physics') AND (gpa < 3.0 OR year = 4) ORDER BY major DESC, gpa ASC, id ASC;",
+          "generated_sql": "SELECT name, major, gpa, year FROM students WHERE (major = 'Biology' OR major = 'Physics') AND gpa < 3.0 OR year = 4 ORDER BY major DESC, gpa ASC, id ASC;",
+          "correct": false,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_sorting_test-005",
+          "question": "List every Mathematics student whose GPA is at least 3.0 and whose year is 1 or 2. Return id, name, and gpa, sorted by gpa descending, then name ascending, and finally id ascending to break any ties.",
+          "category": "sorting",
+          "reference_sql": "SELECT id, name, gpa FROM students WHERE major = 'Mathematics' AND gpa >= 3.0 AND year IN (1, 2) ORDER BY gpa DESC, name ASC, id ASC;",
+          "generated_sql": "SELECT id, name, gpa FROM students WHERE major = 'Mathematics' AND gpa >= 3.0 AND year BETWEEN 1 AND 2 ORDER BY gpa DESC, name ASC, id ASC;",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_sorting_test-006",
+          "question": "Show the name, major, and year for all Biology or Physics students with a GPA below 3.6. Sort the results by year ascending, then major descending, and use name ascending as the final tie-breaker.",
+          "category": "sorting",
+          "reference_sql": "SELECT name, major, year FROM students WHERE (major = 'Biology' OR major = 'Physics') AND gpa < 3.6 ORDER BY year ASC, major DESC, name ASC;",
+          "generated_sql": "SELECT name, major, year FROM students WHERE major IN ('Biology', 'Physics') AND gpa < 3.6 ORDER BY year ASC, major DESC, name ASC;",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_sorting_test-007",
+          "question": "Find every student in Computer Science, Economics, or Mathematics who is in year 3 or 4 and has a GPA between 2.5 and 3.9 inclusive. Return id, name, major, year, and gpa, ordered by major ascending, then year descending, then gpa ascending, with id ascending as the last tie-breaker.",
+          "category": "sorting",
+          "reference_sql": "SELECT id, name, major, year, gpa FROM students WHERE major IN ('Computer Science', 'Economics', 'Mathematics') AND year >= 3 AND year <= 4 AND gpa >= 2.5 AND gpa <= 3.9 ORDER BY major ASC, year DESC, gpa ASC, id ASC;",
+          "generated_sql": "SELECT id, name, major, year, gpa FROM students WHERE major IN ('Computer Science', 'Economics', 'Mathematics') AND year BETWEEN 3 AND 4 AND gpa BETWEEN 2.5 AND 3.9 ORDER BY major ASC, year DESC, gpa ASC, id ASC;",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_limits_test-001",
+          "question": "Which 4 Computer Science students have the highest GPA? Return each student's name and GPA, ordered by GPA from highest to lowest, then by name alphabetically to break ties.",
+          "category": "limits",
+          "reference_sql": "SELECT name, gpa FROM students WHERE major = 'Computer Science' ORDER BY gpa DESC, name ASC LIMIT 4;",
+          "generated_sql": "SELECT name, gpa FROM students WHERE major = 'Computer Science' ORDER BY gpa DESC, name ASC LIMIT 4;",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_limits_test-002",
+          "question": "List the top 3 Biology students by year, with the most advanced students first. Return their id, name, and year, and if two students are in the same year, put the one with the higher GPA first.",
+          "category": "limits",
+          "reference_sql": "SELECT id, name, year FROM students WHERE major = 'Biology' ORDER BY year DESC, gpa DESC LIMIT 3;",
+          "generated_sql": "SELECT id, name, year FROM students ORDER BY year DESC, gpa DESC LIMIT 3;",
+          "correct": false,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_limits_test-003",
+          "question": "Show the 5 students with the lowest GPAs among those who are either Economics majors or Physics majors. Return each student's name, major, and GPA, sorted by GPA from lowest to highest, then by name from A to Z.",
+          "category": "limits",
+          "reference_sql": "SELECT name, major, gpa FROM students WHERE major = 'Economics' OR major = 'Physics' ORDER BY gpa ASC, name ASC LIMIT 5;",
+          "generated_sql": "SELECT name, major, gpa FROM students WHERE (major = 'Economics' OR major = 'Physics') ORDER BY gpa ASC, name ASC LIMIT 5;",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_limits_test-004",
+          "question": "Among Mathematics students in year 4, which 2 have the highest GPAs? Return their name and id, ordered by GPA from highest to lowest, and use the smaller id first if there is a tie.",
+          "category": "limits",
+          "reference_sql": "SELECT name, id FROM students WHERE major = 'Mathematics' AND year = 4 ORDER BY gpa DESC, id ASC LIMIT 2;",
+          "generated_sql": "SELECT name, id FROM students WHERE major = 'Mathematics' AND year = 4 ORDER BY gpa DESC, id ASC LIMIT 2;",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_limits_test-005",
+          "question": "Among Physics majors, list the 3 students with the highest GPA, showing each student's name and year. Break ties by choosing the student with the smaller id first.",
+          "category": "limits",
+          "reference_sql": "SELECT name, year FROM students WHERE major = 'Physics' ORDER BY gpa DESC, id ASC LIMIT 3;",
+          "generated_sql": "SELECT name, year FROM students WHERE major = 'Physics' ORDER BY gpa DESC, id ASC LIMIT 3;",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_limits_test-006",
+          "question": "For students in year 2 or year 3 who are majoring in Economics, return the 4 lowest GPAs along with each student's id and name. If two students have the same GPA, put the one with the alphabetically earlier name first.",
+          "category": "limits",
+          "reference_sql": "SELECT id, name FROM students WHERE major = 'Economics' AND (year = 2 OR year = 3) ORDER BY gpa ASC, name ASC LIMIT 4;",
+          "generated_sql": "SELECT id, name, gpa FROM students WHERE year IN (2, 3) AND major = 'Economics' ORDER BY gpa DESC, name ASC LIMIT 4;",
+          "correct": false,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_limits_test-007",
+          "question": "Show the top 2 Mathematics students by year, using the highest year first and then the highest GPA as the tie-breaker. Return each student's name, major, and GPA.",
+          "category": "limits",
+          "reference_sql": "SELECT name, major, gpa FROM students WHERE major = 'Mathematics' ORDER BY year DESC, gpa DESC LIMIT 2;",
+          "generated_sql": "SELECT name, major, gpa FROM students ORDER BY year DESC, gpa DESC LIMIT 2;",
+          "correct": false,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_exclusions_test-001",
+          "question": "List the names of all Computer Science students whose GPA is not 3.2, 3.5, or 3.8, ordered by GPA from highest to lowest and then by name alphabetically.",
+          "category": "exclusions",
+          "reference_sql": "SELECT name FROM students WHERE major = 'Computer Science' AND gpa NOT IN (3.2, 3.5, 3.8) ORDER BY gpa DESC, name ASC;",
+          "generated_sql": "SELECT name FROM students WHERE major = 'Computer Science' AND gpa NOT IN (3.2, 3.5, 3.8) ORDER BY gpa DESC, name ASC;",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_exclusions_test-002",
+          "question": "Which Biology students are in year 2 through year 4, but have a GPA outside the closed range from 2.4 to 3.0 inclusive? Return their id, name, and GPA, sorted by year ascending and then id ascending.",
+          "category": "exclusions",
+          "reference_sql": "SELECT id, name, gpa FROM students WHERE major = 'Biology' AND year BETWEEN 2 AND 4 AND gpa NOT BETWEEN 2.4 AND 3.0 ORDER BY year ASC, id ASC;",
+          "generated_sql": "SELECT id, name, gpa FROM students WHERE major = 'Biology' AND year BETWEEN 2 AND 4 AND gpa NOT BETWEEN 2.4 AND 3.0 ORDER BY year ASC, id ASC;",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_exclusions_test-003",
+          "question": "Show the names and majors of students whose major is not Economics and whose GPA is not equal to 4.0, 3.9, or 3.8. Sort the results by major alphabetically and then by name alphabetically.",
+          "category": "exclusions",
+          "reference_sql": "SELECT name, major FROM students WHERE major != 'Economics' AND gpa NOT IN (4.0, 3.9, 3.8) ORDER BY major ASC, name ASC;",
+          "generated_sql": "SELECT name, major FROM students WHERE major != 'Economics' AND gpa != 4.0 AND gpa != 3.9 AND gpa != 3.8 ORDER BY major ASC, name ASC;",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_exclusions_test-004",
+          "question": "Find the ids and names of Physics students in year 1 or year 3 whose GPA is not between 2.0 and 2.7 inclusive. Order the rows by GPA from lowest to highest, breaking ties by id.",
+          "category": "exclusions",
+          "reference_sql": "SELECT id, name FROM students WHERE major = 'Physics' AND year IN (1, 3) AND gpa NOT BETWEEN 2.0 AND 2.7 ORDER BY gpa ASC, id ASC;",
+          "generated_sql": "SELECT id, name FROM students WHERE major = 'Physics' AND year IN (1, 3) AND gpa NOT BETWEEN 2.0 AND 2.7 ORDER BY gpa ASC, id ASC;",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_exclusions_test-006",
+          "question": "Show each student's id, name, and major for students in year 4 whose GPA is not between 2.8 and 3.2 inclusive, ordered by id from smallest to largest.",
+          "category": "exclusions",
+          "reference_sql": "SELECT id, name, major FROM students WHERE year = 4 AND gpa NOT BETWEEN 2.8 AND 3.2 ORDER BY id ASC;",
+          "generated_sql": "SELECT id, name, major FROM students WHERE year = 4 AND gpa NOT BETWEEN 2.8 AND 3.2 ORDER BY id ASC;",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_exclusions_test-007",
+          "question": "Return the names and GPAs of Biology students whose year is not 1, 2, or 3, with results sorted by GPA ascending and then by name descending.",
+          "category": "exclusions",
+          "reference_sql": "SELECT name, gpa FROM students WHERE major = 'Biology' AND year NOT IN (1, 2, 3) ORDER BY gpa ASC, name DESC;",
+          "generated_sql": "SELECT name, gpa FROM students WHERE major = 'Biology' AND year NOT IN (1, 2, 3) ORDER BY gpa ASC, name DESC;",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_exclusions_test-005",
+          "question": "List the names and GPAs of students who are not Economics majors and whose GPA is not between 2.6 and 3.4 inclusive. Sort the results by GPA from highest to lowest, and if two students have the same GPA, put the name that comes first alphabetically first.",
+          "category": "exclusions",
+          "reference_sql": "SELECT name, gpa FROM students WHERE major != 'Economics' AND gpa NOT BETWEEN 2.6 AND 3.4 ORDER BY gpa DESC, name ASC;",
+          "generated_sql": "SELECT name, gpa FROM students WHERE major != 'Economics' AND gpa NOT BETWEEN 2.6 AND 3.4 ORDER BY gpa DESC, name ASC;",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_disjunctive_filters_test-001",
+          "question": "List the names and GPAs of students who are either Computer Science majors with a GPA of at least 3.5, or Biology majors in year 4 with a GPA of at least 3.2. Sort the results by GPA from highest to lowest, and if two students have the same GPA, sort by name alphabetically.",
+          "category": "compound_filters",
+          "reference_sql": "SELECT name, gpa FROM students WHERE (major = 'Computer Science' AND gpa >= 3.5) OR (major = 'Biology' AND year = 4 AND gpa >= 3.2) ORDER BY gpa DESC, name ASC;",
+          "generated_sql": "SELECT name, gpa FROM students WHERE (major = 'Computer Science' AND gpa >= 3.5) OR (major = 'Biology' AND year = 4 AND gpa >= 3.2) ORDER BY gpa DESC, name ASC;",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_disjunctive_filters_test-003",
+          "question": "Show every column for students whose major is Physics and whose GPA is at least 3.8, or whose major is Computer Science and whose year is 1 or 2 with a GPA of at least 3.4. Order the output by major alphabetically, then by GPA descending, then by name ascending.",
+          "category": "compound_filters",
+          "reference_sql": "SELECT id, name, major, year, gpa FROM students WHERE (major = 'Physics' AND gpa >= 3.8) OR (major = 'Computer Science' AND year IN (1, 2) AND gpa >= 3.4) ORDER BY major ASC, gpa DESC, name ASC;",
+          "generated_sql": "SELECT * FROM students WHERE (major = 'Physics' AND gpa >= 3.8) OR (major = 'Computer Science' AND year >= 1 AND gpa >= 3.4) ORDER BY major ASC, gpa DESC, name ASC;",
+          "correct": false,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_disjunctive_filters_test-002",
+          "question": "List the names and GPAs of students who are either Economics majors with a GPA of at least 3.2, or Mathematics majors in year 3 or 4 with a GPA of at least 3.0. Sort the results by GPA from highest to lowest, then by name alphabetically.",
+          "category": "compound_filters",
+          "reference_sql": "SELECT name, gpa FROM students WHERE (major = 'Economics' AND gpa >= 3.2) OR (major = 'Mathematics' AND year IN (3, 4) AND gpa >= 3.0) ORDER BY gpa DESC, name ASC;",
+          "generated_sql": "SELECT name, gpa FROM students WHERE (major = 'Economics' AND gpa >= 3.2) OR (major = 'Mathematics' AND year >= 3) ORDER BY gpa DESC, name ASC;",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_disjunctive_filters_test-004",
+          "question": "Return each student's id, name, major, year, and GPA for students who are either Physics majors with GPA at least 3.6, or Biology majors in year 1 or 2 with GPA between 2.8 and 3.3 inclusive. Order the rows by major alphabetically, then by year ascending, then by GPA descending, and finally by name ascending.",
+          "category": "compound_filters",
+          "reference_sql": "SELECT id, name, major, year, gpa FROM students WHERE (major = 'Physics' AND gpa >= 3.6) OR (major = 'Biology' AND year IN (1, 2) AND gpa BETWEEN 2.8 AND 3.3) ORDER BY major ASC, year ASC, gpa DESC, name ASC;",
+          "generated_sql": "SELECT id, name, major, year, gpa FROM students WHERE (major = 'Physics' AND gpa >= 3.6) OR (major = 'Biology' AND (year = 1 OR year = 2) AND gpa BETWEEN 2.8 AND 3.3) ORDER BY major ASC, year ASC, gpa DESC, name ASC;",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_disjunctive_filters_test-006",
+          "question": "Show each student's id, name, major, year, and GPA for students who are either Physics majors with a GPA above 3.5, or Biology majors in years 2 or 3 with a GPA of at least 3.0. Order the output by major alphabetically, then by year ascending, then by GPA descending, and finally by name ascending.",
+          "category": "compound_filters",
+          "reference_sql": "SELECT id, name, major, year, gpa FROM students WHERE (major = 'Physics' AND gpa > 3.5) OR (major = 'Biology' AND year IN (2, 3) AND gpa >= 3.0) ORDER BY major ASC, year ASC, gpa DESC, name ASC;",
+          "generated_sql": "SELECT id, name, major, year, gpa FROM students WHERE (major = 'Physics' AND gpa > 3.5) OR (major = 'Biology' AND year >= 2 AND year <= 3) ORDER BY major ASC, year ASC, gpa DESC, name ASC;",
+          "correct": false,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_disjunctive_filters_test-007",
+          "question": "Return the names of students who are either Computer Science majors in year 1 or year 4 with a GPA of at least 3.2, or Economics majors with a GPA between 3.6 and 4.0 inclusive. Sort the names in ascending order.",
+          "category": "compound_filters",
+          "reference_sql": "SELECT name FROM students WHERE (major = 'Computer Science' AND year IN (1, 4) AND gpa >= 3.2) OR (major = 'Economics' AND gpa BETWEEN 3.6 AND 4.0) ORDER BY name ASC;",
+          "generated_sql": "SELECT name FROM students WHERE (major = 'Computer Science' AND year = 1 OR year = 4) AND gpa >= 3.2 OR (major = 'Economics' AND gpa >= 3.6 AND gpa <= 4.0) ORDER BY name ASC;",
+          "correct": false,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_disjunctive_filters_test-005",
+          "question": "List the names and GPAs of students who either are Mathematics majors with a GPA of at least 3.7 and are in year 2 or 3, or are Physics majors with a GPA of at least 3.4 and are in year 4. Sort the results by GPA from highest to lowest, then by name alphabetically.",
+          "category": "compound_filters",
+          "reference_sql": "SELECT name, gpa FROM students WHERE (major = 'Mathematics' AND year IN (2, 3) AND gpa >= 3.7) OR (major = 'Physics' AND year = 4 AND gpa >= 3.4) ORDER BY gpa DESC, name ASC;",
+          "generated_sql": "SELECT name, gpa FROM students WHERE (major = 'Mathematics' AND gpa >= 3.7 AND year >= 2) OR (major = 'Physics' AND gpa >= 3.4 AND year >= 4) ORDER BY gpa DESC, name ASC;",
+          "correct": false,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_group_filters_test-001",
+          "question": "Which majors have at least 3 students with year between 2 and 4 inclusive and GPA at least 3.2, and among those majors, only return the major and student count for groups whose average GPA is at least 3.5? Sort the results by student count descending, then major ascending.",
+          "category": "compound_filters",
+          "reference_sql": "SELECT major, COUNT(*) AS student_count FROM students WHERE year BETWEEN 2 AND 4 AND gpa >= 3.2 GROUP BY major HAVING COUNT(*) >= 3 AND AVG(gpa) >= 3.5 ORDER BY student_count DESC, major ASC;",
+          "generated_sql": "SELECT major, COUNT(*) AS student_count FROM students WHERE year BETWEEN 2 AND 4 AND gpa >= 3.2 GROUP BY major HAVING COUNT(*) >= 3 ORDER BY student_count DESC, major ASC;",
+          "correct": false,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_group_filters_test-002",
+          "question": "For each class year, find the years that have more than 2 students majoring in Computer Science, Economics, or Mathematics with GPA between 2.8 and 4.0 inclusive, and keep only the years whose average GPA is at least 3.1. Return the year and the number of matching students, ordered by year ascending.",
+          "category": "compound_filters",
+          "reference_sql": "SELECT year, COUNT(*) AS student_count FROM students WHERE major IN ('Computer Science', 'Economics', 'Mathematics') AND gpa BETWEEN 2.8 AND 4.0 GROUP BY year HAVING COUNT(*) > 2 AND AVG(gpa) >= 3.1 ORDER BY year ASC;",
+          "generated_sql": "SELECT year, COUNT(*) AS student_count FROM students WHERE major IN ('Computer Science', 'Economics', 'Mathematics') AND gpa BETWEEN 2.8 AND 4.0 AND AVG(gpa) >= 3.1 GROUP BY year HAVING COUNT(*) > 2 ORDER BY year ASC;",
+          "correct": false,
+          "executed": false,
+          "execution_status": {
+            "primary": "invalid",
+            "alternate": "invalid"
+          }
+        },
+        {
+          "id": "api_group_filters_test-003",
+          "question": "List the majors that have at least 2 students in year 1 or 2 with GPA strictly above 3.0, but only if the average GPA for that major is at most 3.7. Show the major and the average GPA, and sort by average GPA descending, then major ascending.",
+          "category": "compound_filters",
+          "reference_sql": "SELECT major, AVG(gpa) AS avg_gpa FROM students WHERE year IN (1, 2) AND gpa > 3.0 GROUP BY major HAVING COUNT(*) >= 2 AND AVG(gpa) <= 3.7 ORDER BY avg_gpa DESC, major ASC;",
+          "generated_sql": "SELECT major, AVG(gpa) AS avg_gpa FROM students WHERE year BETWEEN 1 AND 2 AND gpa > 3.0 GROUP BY major HAVING COUNT(*) >= 2 AND AVG(gpa) > 3.7 ORDER BY avg_gpa DESC, major ASC;",
+          "correct": false,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_group_filters_test-004",
+          "question": "Among students in year 3 or 4, find each major that has at least 2 students with GPA between 3.0 and 4.0 inclusive, and where the average GPA for that major in this filtered set is at least 3.4. Return the major and the number of students, ordered by the student count from highest to lowest, then major alphabetically.",
+          "category": "compound_filters",
+          "reference_sql": "SELECT major, COUNT(*) AS student_count FROM students WHERE year BETWEEN 3 AND 4 AND gpa BETWEEN 3.0 AND 4.0 GROUP BY major HAVING COUNT(*) >= 2 AND AVG(gpa) >= 3.4 ORDER BY student_count DESC, major ASC;",
+          "generated_sql": "SELECT major, COUNT(*) AS student_count FROM students WHERE year IN (3, 4) GROUP BY major HAVING COUNT(*) >= 2 AND AVG(gpa) >= 3.4 ORDER BY student_count DESC, major ASC;",
+          "correct": false,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_group_filters_test-006",
+          "question": "For each academic year, find the years that have more than 1 Biology, Physics, or Mathematics student with GPA of at least 2.9, and whose average GPA across those students is at most 3.6. Return the year and the average GPA, sorted by year from smallest to largest.",
+          "category": "compound_filters",
+          "reference_sql": "SELECT year, AVG(gpa) AS avg_gpa FROM students WHERE major IN ('Biology', 'Physics', 'Mathematics') AND gpa >= 2.9 GROUP BY year HAVING COUNT(*) > 1 AND AVG(gpa) <= 3.6 ORDER BY year ASC;",
+          "generated_sql": "SELECT year, AVG(gpa) AS avg_gpa FROM students WHERE major IN ('Biology', 'Physics', 'Mathematics') AND gpa >= 2.9 AND AVG(gpa) <= 3.6 GROUP BY year HAVING COUNT(*) > 1 ORDER BY year ASC;",
+          "correct": false,
+          "executed": false,
+          "execution_status": {
+            "primary": "invalid",
+            "alternate": "invalid"
+          }
+        },
+        {
+          "id": "api_group_filters_test-007",
+          "question": "List the majors that have at least 3 students from years 3 through 4 with GPA above 3.1, and whose average GPA for those students is at least 3.5. Show the major and the number of matching students, ordered by major in reverse alphabetical order.",
+          "category": "compound_filters",
+          "reference_sql": "SELECT major, COUNT(*) AS student_count FROM students WHERE year BETWEEN 3 AND 4 AND gpa > 3.1 GROUP BY major HAVING COUNT(*) >= 3 AND AVG(gpa) >= 3.5 ORDER BY major DESC;",
+          "generated_sql": "SELECT major, COUNT(*) AS num_students FROM students WHERE year BETWEEN 3 AND 4 AND gpa > 3.1 GROUP BY major HAVING COUNT(*) >= 3 ORDER BY major DESC, num_students DESC;",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_group_filters_test-005",
+          "question": "Among students in Computer Science, Economics, or Mathematics who are in year 2 through year 4 and have a GPA of at least 3.0, which majors have at least 2 students and an average GPA below 3.6? Return each qualifying major with its student count, ordered by the count from highest to lowest, then by major alphabetically.",
+          "category": "compound_filters",
+          "reference_sql": "SELECT major, COUNT(*) AS student_count FROM students WHERE major IN ('Computer Science', 'Economics', 'Mathematics') AND year BETWEEN 2 AND 4 AND gpa >= 3.0 GROUP BY major HAVING COUNT(*) >= 2 AND AVG(gpa) < 3.6 ORDER BY student_count DESC, major ASC;",
+          "generated_sql": "SELECT major, COUNT(*) AS student_count FROM students WHERE major IN ('Computer Science', 'Economics', 'Mathematics') AND year BETWEEN 2 AND 4 AND gpa >= 3.0 GROUP BY major HAVING COUNT(*) >= 2 AND AVG(gpa) < 3.6 ORDER BY student_count DESC, major ASC;",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_excluded_ranges_test-001",
+          "question": "Which Biology majors are in year 3 or 4 and have a GPA not between 2.4 and 3.1 inclusive? Return each student's name and GPA, sorted by GPA from highest to lowest, then name alphabetically.",
+          "category": "compound_filters",
+          "reference_sql": "SELECT name, gpa FROM students WHERE major = 'Biology' AND year IN (3, 4) AND gpa NOT BETWEEN 2.4 AND 3.1 ORDER BY gpa DESC, name ASC;",
+          "generated_sql": "SELECT name, gpa FROM students WHERE major = 'Biology' AND year IN (3, 4) AND gpa NOT BETWEEN 2.4 AND 3.1 ORDER BY gpa DESC, name ASC;",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_excluded_ranges_test-002",
+          "question": "List the Computer Science students whose year is 2 and whose GPA is not between 3.0 and 3.6 inclusive. Show their id, name, and year, ordered by id ascending.",
+          "category": "compound_filters",
+          "reference_sql": "SELECT id, name, year FROM students WHERE major = 'Computer Science' AND year = 2 AND gpa NOT BETWEEN 3.0 AND 3.6 ORDER BY id ASC;",
+          "generated_sql": "SELECT id, name, year FROM students WHERE major = 'Computer Science' AND year = 2 AND gpa NOT BETWEEN 3.0 AND 3.6 ORDER BY id ASC;",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_excluded_ranges_test-004",
+          "question": "For Physics students in year 1 or year 2, give the id, name, and GPA when the GPA is not between 1.9 and 2.5 inclusive. Order the results by year ascending, then GPA descending, then id ascending.",
+          "category": "compound_filters",
+          "reference_sql": "SELECT id, name, gpa FROM students WHERE major = 'Physics' AND year IN (1, 2) AND gpa NOT BETWEEN 1.9 AND 2.5 ORDER BY year ASC, gpa DESC, id ASC;",
+          "generated_sql": "SELECT id, name, gpa FROM students WHERE major = 'Physics' AND (year = 1 OR year = 2) AND gpa NOT BETWEEN 1.9 AND 2.5 ORDER BY year ASC, gpa DESC, id ASC;",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_excluded_ranges_test-003",
+          "question": "Among Economics majors in year 4, list each student's id, name, and GPA, but exclude anyone whose GPA is between 2.2 and 3.4 inclusive. Sort the results by GPA from highest to lowest, then by id from lowest to highest.",
+          "category": "compound_filters",
+          "reference_sql": "SELECT id, name, gpa FROM students WHERE major = 'Economics' AND year = 4 AND gpa NOT BETWEEN 2.2 AND 3.4 ORDER BY gpa DESC, id ASC;",
+          "generated_sql": "SELECT id, name, gpa FROM students WHERE major = 'Economics' AND year = 4 AND gpa BETWEEN 2.2 AND 3.4 ORDER BY gpa DESC, id ASC;",
+          "correct": false,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_excluded_ranges_test-006",
+          "question": "Which student IDs, names, and years belong to Economics majors in year 3 whose GPA is not between 2.6 and 3.2 inclusive? Return the rows ordered by year ascending, then ID ascending.",
+          "category": "compound_filters",
+          "reference_sql": "SELECT id, name, year FROM students WHERE major = 'Economics' AND year = 3 AND gpa NOT BETWEEN 2.6 AND 3.2 ORDER BY year ASC, id ASC;",
+          "generated_sql": "SELECT id, name, year FROM students WHERE major = 'Economics' AND year = 3 AND gpa NOT BETWEEN 2.6 AND 3.2 ORDER BY year ASC, id ASC;",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_excluded_ranges_test-005",
+          "question": "List the names and GPAs of Mathematics majors in year 1 or year 4 whose GPA is not between 2.0 and 3.0 inclusive, and sort the results by GPA ascending, then name ascending.",
+          "category": "compound_filters",
+          "reference_sql": "SELECT name, gpa FROM students WHERE major = 'Mathematics' AND year IN (1, 4) AND gpa NOT BETWEEN 2.0 AND 3.0 ORDER BY gpa ASC, name ASC;",
+          "generated_sql": "SELECT name, gpa FROM students WHERE major = 'Mathematics' AND year IN (1, 4) AND gpa NOT BETWEEN 2.0 AND 3.0 ORDER BY gpa ASC, name ASC;",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "join-test-001",
+          "question": "How many Computer Science students are enrolled in at least two different courses?",
+          "category": "joins",
+          "reference_sql": "SELECT COUNT(*) FROM (SELECT s.id FROM students AS s JOIN enrollments AS e ON s.id = e.student_id WHERE s.major = 'Computer Science' GROUP BY s.id HAVING COUNT(DISTINCT e.course_code) >= 2) AS multi_course_students;",
+          "generated_sql": "SELECT COUNT(DISTINCT student_id) FROM students WHERE major = 'Computer Science' AND COUNT(DISTINCT course_code) >= 2;",
+          "correct": false,
+          "executed": false,
+          "execution_status": {
+            "primary": "invalid",
+            "alternate": "invalid"
+          }
+        },
+        {
+          "id": "join-test-002",
+          "question": "List the names of Computer Science students who are not enrolled in any course.",
+          "category": "joins",
+          "reference_sql": "SELECT s.name FROM students AS s LEFT JOIN enrollments AS e ON s.id = e.student_id WHERE s.major = 'Computer Science' AND e.student_id IS NULL;",
+          "generated_sql": "SELECT name FROM students WHERE major = 'Computer Science' AND id NOT IN (SELECT student_id FROM enrollments);",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "join-test-003",
+          "question": "How many Mathematics students are enrolled in at least two different courses?",
+          "category": "joins",
+          "reference_sql": "SELECT COUNT(*) FROM (SELECT s.id FROM students AS s JOIN enrollments AS e ON s.id = e.student_id WHERE s.major = 'Mathematics' GROUP BY s.id HAVING COUNT(DISTINCT e.course_code) >= 2) AS multi_course_students;",
+          "generated_sql": "SELECT COUNT(DISTINCT student_id) FROM students WHERE major = 'Mathematics' AND COUNT(DISTINCT course_code) >= 2;",
+          "correct": false,
+          "executed": false,
+          "execution_status": {
+            "primary": "invalid",
+            "alternate": "invalid"
+          }
+        },
+        {
+          "id": "join-test-004",
+          "question": "List the names of Mathematics students who are not enrolled in any course.",
+          "category": "joins",
+          "reference_sql": "SELECT s.name FROM students AS s LEFT JOIN enrollments AS e ON s.id = e.student_id WHERE s.major = 'Mathematics' AND e.student_id IS NULL;",
+          "generated_sql": "SELECT s.name FROM students AS s WHERE s.major = 'Mathematics' AND s.id NOT IN (SELECT student_id FROM enrollments);",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "join-test-005",
+          "question": "How many Biology students are enrolled in at least two different courses?",
+          "category": "joins",
+          "reference_sql": "SELECT COUNT(*) FROM (SELECT s.id FROM students AS s JOIN enrollments AS e ON s.id = e.student_id WHERE s.major = 'Biology' GROUP BY s.id HAVING COUNT(DISTINCT e.course_code) >= 2) AS multi_course_students;",
+          "generated_sql": "SELECT COUNT(DISTINCT student_id) FROM students WHERE major = 'Biology' AND COUNT(DISTINCT course_code) >= 2;",
+          "correct": false,
+          "executed": false,
+          "execution_status": {
+            "primary": "invalid",
+            "alternate": "invalid"
+          }
+        },
+        {
+          "id": "join-test-006",
+          "question": "List the names of Biology students who are not enrolled in any course.",
+          "category": "joins",
+          "reference_sql": "SELECT s.name FROM students AS s LEFT JOIN enrollments AS e ON s.id = e.student_id WHERE s.major = 'Biology' AND e.student_id IS NULL;",
+          "generated_sql": "SELECT s.name FROM students AS s WHERE s.major = 'Biology' AND s.id NOT IN (SELECT student_id FROM enrollments);",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "join-test-007",
+          "question": "How many Economics students are enrolled in at least two different courses?",
+          "category": "joins",
+          "reference_sql": "SELECT COUNT(*) FROM (SELECT s.id FROM students AS s JOIN enrollments AS e ON s.id = e.student_id WHERE s.major = 'Economics' GROUP BY s.id HAVING COUNT(DISTINCT e.course_code) >= 2) AS multi_course_students;",
+          "generated_sql": "SELECT COUNT(DISTINCT student_id) FROM students WHERE major = 'Economics' AND course_code IN (SELECT course_code FROM enrollments GROUP BY course_code HAVING COUNT(*) >= 2);",
+          "correct": false,
+          "executed": false,
+          "execution_status": {
+            "primary": "invalid",
+            "alternate": "invalid"
+          }
+        },
+        {
+          "id": "join-test-008",
+          "question": "List the names of Economics students who are not enrolled in any course.",
+          "category": "joins",
+          "reference_sql": "SELECT s.name FROM students AS s LEFT JOIN enrollments AS e ON s.id = e.student_id WHERE s.major = 'Economics' AND e.student_id IS NULL;",
+          "generated_sql": "SELECT name FROM students WHERE major = 'Economics' AND id NOT IN (SELECT student_id FROM enrollments);",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "join-test-009",
+          "question": "How many Physics students are enrolled in at least two different courses?",
+          "category": "joins",
+          "reference_sql": "SELECT COUNT(*) FROM (SELECT s.id FROM students AS s JOIN enrollments AS e ON s.id = e.student_id WHERE s.major = 'Physics' GROUP BY s.id HAVING COUNT(DISTINCT e.course_code) >= 2) AS multi_course_students;",
+          "generated_sql": "SELECT COUNT(DISTINCT student_id) FROM students WHERE major = 'Physics' AND COUNT(DISTINCT course_code) >= 2;",
+          "correct": false,
+          "executed": false,
+          "execution_status": {
+            "primary": "invalid",
+            "alternate": "invalid"
+          }
+        },
+        {
+          "id": "join-test-010",
+          "question": "List the names of Physics students who are not enrolled in any course.",
+          "category": "joins",
+          "reference_sql": "SELECT s.name FROM students AS s LEFT JOIN enrollments AS e ON s.id = e.student_id WHERE s.major = 'Physics' AND e.student_id IS NULL;",
+          "generated_sql": "SELECT s.name FROM students AS s WHERE s.major = 'Physics' AND s.id NOT IN (SELECT student_id FROM enrollments);",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        }
+      ]
+    },
+    "grpo": {
+      "source": "runs/grpo-overlap-joins",
+      "questions": 77,
+      "execution_accuracy": 0.7662337662337663,
+      "execution_success_rate": 0.922077922077922,
+      "by_category": {
+        "averages": {
+          "questions": 5,
+          "execution_accuracy": 1.0,
+          "execution_success_rate": 1.0
+        },
+        "compound_filters": {
+          "questions": 20,
+          "execution_accuracy": 0.6,
+          "execution_success_rate": 0.95
+        },
+        "counting": {
+          "questions": 7,
+          "execution_accuracy": 1.0,
+          "execution_success_rate": 1.0
+        },
+        "exclusions": {
+          "questions": 7,
+          "execution_accuracy": 1.0,
+          "execution_success_rate": 1.0
+        },
+        "filtering": {
+          "questions": 7,
+          "execution_accuracy": 1.0,
+          "execution_success_rate": 1.0
+        },
+        "grouping": {
+          "questions": 7,
+          "execution_accuracy": 0.8571428571428571,
+          "execution_success_rate": 1.0
+        },
+        "joins": {
+          "questions": 10,
+          "execution_accuracy": 0.5,
+          "execution_success_rate": 0.5
+        },
+        "limits": {
+          "questions": 7,
+          "execution_accuracy": 0.7142857142857143,
+          "execution_success_rate": 1.0
+        },
+        "sorting": {
+          "questions": 7,
+          "execution_accuracy": 0.7142857142857143,
+          "execution_success_rate": 1.0
+        }
+      },
+      "predictions": [
+        {
+          "id": "api_filtering_test-002",
+          "question": "List the id, name, and year for students whose year is between 2 and 4 inclusive and whose major is not Physics.",
+          "category": "filtering",
+          "reference_sql": "SELECT id, name, year FROM students WHERE year >= 2 AND year <= 4 AND major <> 'Physics';",
+          "generated_sql": "SELECT id, name, year FROM students WHERE year BETWEEN 2 AND 4 AND major != 'Physics';",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_filtering_test-003",
+          "question": "Show the name and major for every student with a GPA below 3.0 or a year equal to 1.",
+          "category": "filtering",
+          "reference_sql": "SELECT name, major FROM students WHERE gpa < 3.0 OR year = 1;",
+          "generated_sql": "SELECT name, major FROM students WHERE gpa < 3.0 OR year = 1;",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_filtering_test-004",
+          "question": "Find the students whose major is Economics and whose GPA is greater than 2.7 but less than or equal to 3.8. Return their id, name, and GPA.",
+          "category": "filtering",
+          "reference_sql": "SELECT id, name, gpa FROM students WHERE major = 'Economics' AND gpa > 2.7 AND gpa <= 3.8;",
+          "generated_sql": "SELECT id, name, gpa FROM students WHERE major = 'Economics' AND gpa > 2.7 AND gpa <= 3.8;",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_filtering_test-001",
+          "question": "Which students are in Computer Science or Mathematics and have a GPA of at least 3.2? Return each student's name and major, and include only those in year 3 or year 4.",
+          "category": "filtering",
+          "reference_sql": "SELECT name, major FROM students WHERE (major = 'Computer Science' OR major = 'Mathematics') AND gpa >= 3.2 AND year >= 3;",
+          "generated_sql": "SELECT name, major FROM students WHERE major IN ('Computer Science', 'Mathematics') AND gpa >= 3.2 AND year IN (3, 4);",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_filtering_test-005",
+          "question": "Which students are in year 2 or 3 and have a GPA of at least 3.5? Return their name and major.",
+          "category": "filtering",
+          "reference_sql": "SELECT name, major FROM students WHERE year >= 2 AND year <= 3 AND gpa >= 3.5;",
+          "generated_sql": "SELECT name, major FROM students WHERE year IN (2, 3) AND gpa >= 3.5;",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_filtering_test-006",
+          "question": "List the id, name, and GPA for students majoring in Biology whose GPA is below 2.8.",
+          "category": "filtering",
+          "reference_sql": "SELECT id, name, gpa FROM students WHERE major = 'Biology' AND gpa < 2.8;",
+          "generated_sql": "SELECT id, name, gpa FROM students WHERE major = 'Biology' AND gpa < 2.8;",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_filtering_test-007",
+          "question": "Show the name and year of every student who is either a Mathematics major or a Physics major, as long as their year is 4 and their GPA is greater than 3.0.",
+          "category": "filtering",
+          "reference_sql": "SELECT name, year FROM students WHERE (major = 'Mathematics' OR major = 'Physics') AND year = 4 AND gpa > 3.0;",
+          "generated_sql": "SELECT name, year FROM students WHERE (major = 'Mathematics' OR major = 'Physics') AND year = 4 AND gpa > 3.0;",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_counting_test-002",
+          "question": "What is the number of Biology students whose GPA is at least 3.5?",
+          "category": "counting",
+          "reference_sql": "SELECT COUNT(*) FROM students WHERE major = 'Biology' AND gpa >= 3.5;",
+          "generated_sql": "SELECT COUNT(*) FROM students WHERE major = 'Biology' AND gpa >= 3.5;",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_counting_test-003",
+          "question": "Count the students who are either Economics majors in year 4 or Physics majors in year 2.",
+          "category": "counting",
+          "reference_sql": "SELECT COUNT(*) FROM students WHERE (major = 'Economics' AND year = 4) OR (major = 'Physics' AND year = 2);",
+          "generated_sql": "SELECT COUNT(*) FROM students WHERE (major = 'Economics' AND year = 4) OR (major = 'Physics' AND year = 2);",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_counting_test-004",
+          "question": "How many students have a GPA below 3.0 and are not in their first year?",
+          "category": "counting",
+          "reference_sql": "SELECT COUNT(*) FROM students WHERE gpa < 3.0 AND year != 1;",
+          "generated_sql": "SELECT COUNT(*) FROM students WHERE gpa < 3.0 AND year != 1;",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_counting_test-001",
+          "question": "How many students are either Computer Science majors in their third year or Mathematics majors with a GPA of at least 3.8?",
+          "category": "counting",
+          "reference_sql": "SELECT COUNT(*) FROM students WHERE (major = 'Computer Science' AND year = 3) OR (major = 'Mathematics' AND gpa >= 3.8);",
+          "generated_sql": "SELECT COUNT(*) FROM students WHERE (major = 'Computer Science' AND year = 3) OR (major = 'Mathematics' AND gpa >= 3.8);",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_counting_test-005",
+          "question": "How many students are Biology majors with a GPA of at least 3.2 and a year greater than 2?",
+          "category": "counting",
+          "reference_sql": "SELECT COUNT(*) FROM students WHERE major = 'Biology' AND gpa >= 3.2 AND year > 2;",
+          "generated_sql": "SELECT COUNT(*) FROM students WHERE major = 'Biology' AND gpa >= 3.2 AND year > 2;",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_counting_test-006",
+          "question": "Count the students whose major is Computer Science or Physics and whose GPA is below 3.0.",
+          "category": "counting",
+          "reference_sql": "SELECT COUNT(*) FROM students WHERE (major = 'Computer Science' OR major = 'Physics') AND gpa < 3.0;",
+          "generated_sql": "SELECT COUNT(*) FROM students WHERE major IN ('Computer Science', 'Physics') AND gpa < 3.0;",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_counting_test-007",
+          "question": "How many students are in their first or second year and have a major other than Economics?",
+          "category": "counting",
+          "reference_sql": "SELECT COUNT(*) FROM students WHERE year <= 2 AND major != 'Economics';",
+          "generated_sql": "SELECT COUNT(*) FROM students WHERE year IN (1, 2) AND major != 'Economics';",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_averages_test-002",
+          "question": "Find the average GPA for Computer Science students in year 2 or year 4.",
+          "category": "averages",
+          "reference_sql": "SELECT AVG(gpa) FROM students WHERE major = 'Computer Science' AND (year = 2 OR year = 4);",
+          "generated_sql": "SELECT AVG(gpa) FROM students WHERE major = 'Computer Science' AND (year = 2 OR year = 4);",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_averages_test-003",
+          "question": "Among students majoring in Economics, what is the average GPA for those whose GPA is at least 3.0?",
+          "category": "averages",
+          "reference_sql": "SELECT AVG(gpa) FROM students WHERE major = 'Economics' AND gpa >= 3.0;",
+          "generated_sql": "SELECT AVG(gpa) FROM students WHERE major = 'Economics' AND gpa >= 3.0;",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_averages_test-004",
+          "question": "Among students whose major is Mathematics or Physics, what is the average GPA for those in year 1 or year 2 with GPA below 3.5?",
+          "category": "averages",
+          "reference_sql": "SELECT AVG(gpa) FROM students WHERE (major = 'Mathematics' OR major = 'Physics') AND year <= 2 AND gpa < 3.5;",
+          "generated_sql": "SELECT AVG(gpa) FROM students WHERE (major = 'Mathematics' OR major = 'Physics') AND (year BETWEEN 1 AND 2) AND gpa < 3.5;",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_averages_test-007",
+          "question": "Among Mathematics students, what is the average GPA for those in year 1 or year 2?",
+          "category": "averages",
+          "reference_sql": "SELECT AVG(gpa) FROM students WHERE major = 'Mathematics' AND year <= 2;",
+          "generated_sql": "SELECT AVG(gpa) FROM students WHERE major = 'Mathematics' AND (year = 1 OR year = 2);",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_averages_test-006",
+          "question": "Find the average GPA for students majoring in Physics or Mathematics whose year is exactly 1 or 2 and whose GPA is below 3.2.",
+          "category": "averages",
+          "reference_sql": "SELECT AVG(gpa) FROM students WHERE (major = 'Physics' OR major = 'Mathematics') AND (year = 1 OR year = 2) AND gpa < 3.2;",
+          "generated_sql": "SELECT AVG(gpa) FROM students WHERE major IN ('Physics', 'Mathematics') AND year IN (1, 2) AND gpa < 3.2;",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_grouping_test-002",
+          "question": "Among students in year 4, what is the average GPA for each major? Show the major and the average GPA, include only majors with at least one year-4 student, and order the rows by average GPA from highest to lowest, then by major name ascending.",
+          "category": "grouping",
+          "reference_sql": "SELECT major, AVG(gpa) AS avg_gpa FROM students WHERE year = 4 GROUP BY major ORDER BY avg_gpa DESC, major ASC;",
+          "generated_sql": "SELECT major, AVG(gpa) AS avg_gpa FROM students WHERE year = 4 GROUP BY major HAVING COUNT(*) >= 1 ORDER BY avg_gpa DESC, major ASC;",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_grouping_test-003",
+          "question": "For each year, count how many students are majoring in Computer Science or Mathematics and have a GPA below 3.5. Return the year and the count, include only years that have qualifying students, and sort by year in ascending order.",
+          "category": "grouping",
+          "reference_sql": "SELECT year, COUNT(*) AS student_count FROM students WHERE (major = 'Computer Science' OR major = 'Mathematics') AND gpa < 3.5 GROUP BY year ORDER BY year ASC;",
+          "generated_sql": "SELECT year, COUNT(*) AS student_count FROM students WHERE major IN ('Computer Science', 'Mathematics') AND gpa < 3.5 GROUP BY year ORDER BY year ASC;",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_grouping_test-004",
+          "question": "How many students are there in each major among those whose year is 2 or 3 and whose GPA is between 2.5 and 3.8 inclusive? Return the major and the count, keep only majors with matching students, and order the results by major name alphabetically.",
+          "category": "grouping",
+          "reference_sql": "SELECT major, COUNT(*) AS student_count FROM students WHERE year IN (2, 3) AND gpa BETWEEN 2.5 AND 3.8 GROUP BY major ORDER BY major ASC;",
+          "generated_sql": "SELECT major, COUNT(*) AS student_count FROM students WHERE year IN (2, 3) AND gpa BETWEEN 2.5 AND 3.8 GROUP BY major ORDER BY major ASC;",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_grouping_test-001",
+          "question": "Among students in Biology, Economics, or Physics who are in their second, third, or fourth year and have a GPA of at least 3.0, what is the average GPA for each year? Return the year and the average GPA, sorted by year from lowest to highest.",
+          "category": "grouping",
+          "reference_sql": "SELECT year, AVG(gpa) AS avg_gpa FROM students WHERE major IN ('Biology', 'Economics', 'Physics') AND year >= 2 AND gpa >= 3.0 GROUP BY year ORDER BY year ASC;",
+          "generated_sql": "SELECT year, AVG(gpa) AS avg_gpa FROM students WHERE major IN ('Biology', 'Economics', 'Physics') AND year IN (2, 3, 4) AND gpa >= 3.0 GROUP BY year ORDER BY year ASC;",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_grouping_test-005",
+          "question": "For each major, how many students have a GPA of at least 3.2 and are in either year 1 or year 4? Return the major and the count, sorted by the count from highest to lowest, then major alphabetically.",
+          "category": "grouping",
+          "reference_sql": "SELECT major, COUNT(*) AS student_count FROM students WHERE gpa >= 3.2 AND (year = 1 OR year = 4) GROUP BY major ORDER BY student_count DESC, major ASC;",
+          "generated_sql": "SELECT major, COUNT(*) AS student_count FROM students WHERE gpa >= 3.2 AND (year = 1 OR year = 4) GROUP BY major ORDER BY student_count DESC, major ASC;",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_grouping_test-007",
+          "question": "For each major, count the students whose year is not 2 and whose GPA is between 2.8 and 4.0 inclusive. Show the major and the count, and sort the results by major in reverse alphabetical order.",
+          "category": "grouping",
+          "reference_sql": "SELECT major, COUNT(*) AS student_count FROM students WHERE year != 2 AND gpa BETWEEN 2.8 AND 4.0 GROUP BY major ORDER BY major DESC;",
+          "generated_sql": "SELECT major, COUNT(*) AS student_count FROM students WHERE year != 2 AND gpa BETWEEN 2.8 AND 4.0 GROUP BY major ORDER BY major DESC;",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_grouping_test-006",
+          "question": "For students in Biology, Economics, or Physics with GPA at least 3.0, what is the average GPA for each year from 2 through 4? Return one row per year that appears among the matching students, sorted by year ascending.",
+          "category": "grouping",
+          "reference_sql": "SELECT year, AVG(gpa) AS avg_gpa FROM students WHERE major IN ('Biology', 'Economics', 'Physics') AND gpa >= 3.0 AND year BETWEEN 2 AND 4 GROUP BY year ORDER BY year ASC;",
+          "generated_sql": "SELECT year, AVG(gpa) AS avg_gpa FROM students WHERE major IN ('Biology', 'Economics', 'Physics') AND gpa >= 3.0 GROUP BY year ORDER BY year ASC;",
+          "correct": false,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_sorting_test-003",
+          "question": "Find every Economics student in year 4 or any Mathematics student with a GPA of 3.5 or higher. Return id, name, major, and year, and sort the results by major alphabetically, then year descending, then id ascending.",
+          "category": "sorting",
+          "reference_sql": "SELECT id, name, major, year FROM students WHERE (major = 'Economics' AND year = 4) OR (major = 'Mathematics' AND gpa >= 3.5) ORDER BY major ASC, year DESC, id ASC;",
+          "generated_sql": "SELECT id, name, major, year FROM students WHERE (major = 'Economics' AND year = 4) OR (major = 'Mathematics' AND gpa >= 3.5);",
+          "correct": false,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_sorting_test-004",
+          "question": "Return all Physics students whose GPA is between 2.7 and 3.8 inclusive and whose name is not 'Alex'. Show name, year, and gpa, ordered by gpa ascending, then year descending, then name ascending.",
+          "category": "sorting",
+          "reference_sql": "SELECT name, year, gpa FROM students WHERE major = 'Physics' AND gpa >= 2.7 AND gpa <= 3.8 AND name <> 'Alex' ORDER BY gpa ASC, year DESC, name ASC;",
+          "generated_sql": "SELECT name, year, gpa FROM students WHERE major = 'Physics' AND gpa BETWEEN 2.7 AND 3.8 AND name != 'Alex' ORDER BY gpa ASC, year DESC, name ASC;",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_sorting_test-001",
+          "question": "List every Computer Science student who is in year 2 or year 3 and has a GPA of at least 3.2. Return each student's id, name, year, and gpa, and sort the results by year ascending, then gpa descending, then name ascending as a final tie-breaker.",
+          "category": "sorting",
+          "reference_sql": "SELECT id, name, year, gpa FROM students WHERE major = 'Computer Science' AND year IN (2, 3) AND gpa >= 3.2 ORDER BY year ASC, gpa DESC, name ASC;",
+          "generated_sql": "SELECT id, name, year, gpa FROM students WHERE major = 'Computer Science' AND year IN (2, 3) AND gpa >= 3.2 ORDER BY year ASC, gpa DESC, name ASC;",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_sorting_test-002",
+          "question": "Show all Biology or Physics students whose GPA is below 3.0 or whose year is 4. Return their name, major, gpa, and year, and order the rows by major descending, then gpa ascending, then id ascending to break any ties.",
+          "category": "sorting",
+          "reference_sql": "SELECT name, major, gpa, year FROM students WHERE (major = 'Biology' OR major = 'Physics') AND (gpa < 3.0 OR year = 4) ORDER BY major DESC, gpa ASC, id ASC;",
+          "generated_sql": "SELECT name, major, gpa, year FROM students WHERE (major = 'Biology' OR major = 'Physics') AND gpa < 3.0 OR year = 4 ORDER BY major DESC, gpa ASC, id ASC;",
+          "correct": false,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_sorting_test-005",
+          "question": "List every Mathematics student whose GPA is at least 3.0 and whose year is 1 or 2. Return id, name, and gpa, sorted by gpa descending, then name ascending, and finally id ascending to break any ties.",
+          "category": "sorting",
+          "reference_sql": "SELECT id, name, gpa FROM students WHERE major = 'Mathematics' AND gpa >= 3.0 AND year IN (1, 2) ORDER BY gpa DESC, name ASC, id ASC;",
+          "generated_sql": "SELECT id, name, gpa FROM students WHERE major = 'Mathematics' AND gpa >= 3.0 AND year BETWEEN 1 AND 2 ORDER BY gpa DESC, name ASC, id ASC;",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_sorting_test-006",
+          "question": "Show the name, major, and year for all Biology or Physics students with a GPA below 3.6. Sort the results by year ascending, then major descending, and use name ascending as the final tie-breaker.",
+          "category": "sorting",
+          "reference_sql": "SELECT name, major, year FROM students WHERE (major = 'Biology' OR major = 'Physics') AND gpa < 3.6 ORDER BY year ASC, major DESC, name ASC;",
+          "generated_sql": "SELECT name, major, year FROM students WHERE major IN ('Biology', 'Physics') AND gpa < 3.6 ORDER BY year ASC, major DESC, name ASC;",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_sorting_test-007",
+          "question": "Find every student in Computer Science, Economics, or Mathematics who is in year 3 or 4 and has a GPA between 2.5 and 3.9 inclusive. Return id, name, major, year, and gpa, ordered by major ascending, then year descending, then gpa ascending, with id ascending as the last tie-breaker.",
+          "category": "sorting",
+          "reference_sql": "SELECT id, name, major, year, gpa FROM students WHERE major IN ('Computer Science', 'Economics', 'Mathematics') AND year >= 3 AND year <= 4 AND gpa >= 2.5 AND gpa <= 3.9 ORDER BY major ASC, year DESC, gpa ASC, id ASC;",
+          "generated_sql": "SELECT id, name, major, year, gpa FROM students WHERE major IN ('Computer Science', 'Economics', 'Mathematics') AND year IN (3, 4) AND gpa BETWEEN 2.5 AND 3.9 ORDER BY major ASC, year DESC, gpa ASC, id ASC;",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_limits_test-001",
+          "question": "Which 4 Computer Science students have the highest GPA? Return each student's name and GPA, ordered by GPA from highest to lowest, then by name alphabetically to break ties.",
+          "category": "limits",
+          "reference_sql": "SELECT name, gpa FROM students WHERE major = 'Computer Science' ORDER BY gpa DESC, name ASC LIMIT 4;",
+          "generated_sql": "SELECT name, gpa FROM students WHERE major = 'Computer Science' ORDER BY gpa DESC, name ASC LIMIT 4;",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_limits_test-002",
+          "question": "List the top 3 Biology students by year, with the most advanced students first. Return their id, name, and year, and if two students are in the same year, put the one with the higher GPA first.",
+          "category": "limits",
+          "reference_sql": "SELECT id, name, year FROM students WHERE major = 'Biology' ORDER BY year DESC, gpa DESC LIMIT 3;",
+          "generated_sql": "SELECT id, name, year FROM students ORDER BY year DESC, gpa DESC LIMIT 3;",
+          "correct": false,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_limits_test-003",
+          "question": "Show the 5 students with the lowest GPAs among those who are either Economics majors or Physics majors. Return each student's name, major, and GPA, sorted by GPA from lowest to highest, then by name from A to Z.",
+          "category": "limits",
+          "reference_sql": "SELECT name, major, gpa FROM students WHERE major = 'Economics' OR major = 'Physics' ORDER BY gpa ASC, name ASC LIMIT 5;",
+          "generated_sql": "SELECT name, major, gpa FROM students WHERE (major = 'Economics' OR major = 'Physics') ORDER BY gpa ASC, name ASC LIMIT 5;",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_limits_test-004",
+          "question": "Among Mathematics students in year 4, which 2 have the highest GPAs? Return their name and id, ordered by GPA from highest to lowest, and use the smaller id first if there is a tie.",
+          "category": "limits",
+          "reference_sql": "SELECT name, id FROM students WHERE major = 'Mathematics' AND year = 4 ORDER BY gpa DESC, id ASC LIMIT 2;",
+          "generated_sql": "SELECT name, id FROM students WHERE major = 'Mathematics' AND year = 4 ORDER BY gpa DESC, id ASC LIMIT 2;",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_limits_test-005",
+          "question": "Among Physics majors, list the 3 students with the highest GPA, showing each student's name and year. Break ties by choosing the student with the smaller id first.",
+          "category": "limits",
+          "reference_sql": "SELECT name, year FROM students WHERE major = 'Physics' ORDER BY gpa DESC, id ASC LIMIT 3;",
+          "generated_sql": "SELECT name, year FROM students WHERE major = 'Physics' ORDER BY gpa DESC, id ASC LIMIT 3;",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_limits_test-006",
+          "question": "For students in year 2 or year 3 who are majoring in Economics, return the 4 lowest GPAs along with each student's id and name. If two students have the same GPA, put the one with the alphabetically earlier name first.",
+          "category": "limits",
+          "reference_sql": "SELECT id, name FROM students WHERE major = 'Economics' AND (year = 2 OR year = 3) ORDER BY gpa ASC, name ASC LIMIT 4;",
+          "generated_sql": "SELECT id, name, gpa FROM students WHERE year IN (2, 3) AND major = 'Economics' ORDER BY gpa DESC, name ASC LIMIT 4;",
+          "correct": false,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_limits_test-007",
+          "question": "Show the top 2 Mathematics students by year, using the highest year first and then the highest GPA as the tie-breaker. Return each student's name, major, and GPA.",
+          "category": "limits",
+          "reference_sql": "SELECT name, major, gpa FROM students WHERE major = 'Mathematics' ORDER BY year DESC, gpa DESC LIMIT 2;",
+          "generated_sql": "SELECT name, major, gpa FROM students WHERE major = 'Mathematics' ORDER BY year DESC, gpa DESC LIMIT 2;",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_exclusions_test-001",
+          "question": "List the names of all Computer Science students whose GPA is not 3.2, 3.5, or 3.8, ordered by GPA from highest to lowest and then by name alphabetically.",
+          "category": "exclusions",
+          "reference_sql": "SELECT name FROM students WHERE major = 'Computer Science' AND gpa NOT IN (3.2, 3.5, 3.8) ORDER BY gpa DESC, name ASC;",
+          "generated_sql": "SELECT name FROM students WHERE major = 'Computer Science' AND gpa NOT IN (3.2, 3.5, 3.8) ORDER BY gpa DESC, name ASC;",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_exclusions_test-002",
+          "question": "Which Biology students are in year 2 through year 4, but have a GPA outside the closed range from 2.4 to 3.0 inclusive? Return their id, name, and GPA, sorted by year ascending and then id ascending.",
+          "category": "exclusions",
+          "reference_sql": "SELECT id, name, gpa FROM students WHERE major = 'Biology' AND year BETWEEN 2 AND 4 AND gpa NOT BETWEEN 2.4 AND 3.0 ORDER BY year ASC, id ASC;",
+          "generated_sql": "SELECT id, name, gpa FROM students WHERE major = 'Biology' AND year BETWEEN 2 AND 4 AND gpa NOT BETWEEN 2.4 AND 3.0 ORDER BY year ASC, id ASC;",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_exclusions_test-003",
+          "question": "Show the names and majors of students whose major is not Economics and whose GPA is not equal to 4.0, 3.9, or 3.8. Sort the results by major alphabetically and then by name alphabetically.",
+          "category": "exclusions",
+          "reference_sql": "SELECT name, major FROM students WHERE major != 'Economics' AND gpa NOT IN (4.0, 3.9, 3.8) ORDER BY major ASC, name ASC;",
+          "generated_sql": "SELECT name, major FROM students WHERE major != 'Economics' AND gpa != 4.0 AND gpa != 3.9 AND gpa != 3.8 ORDER BY major ASC, name ASC;",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_exclusions_test-004",
+          "question": "Find the ids and names of Physics students in year 1 or year 3 whose GPA is not between 2.0 and 2.7 inclusive. Order the rows by GPA from lowest to highest, breaking ties by id.",
+          "category": "exclusions",
+          "reference_sql": "SELECT id, name FROM students WHERE major = 'Physics' AND year IN (1, 3) AND gpa NOT BETWEEN 2.0 AND 2.7 ORDER BY gpa ASC, id ASC;",
+          "generated_sql": "SELECT id, name FROM students WHERE major = 'Physics' AND year IN (1, 3) AND gpa NOT BETWEEN 2.0 AND 2.7 ORDER BY gpa ASC, id ASC;",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_exclusions_test-006",
+          "question": "Show each student's id, name, and major for students in year 4 whose GPA is not between 2.8 and 3.2 inclusive, ordered by id from smallest to largest.",
+          "category": "exclusions",
+          "reference_sql": "SELECT id, name, major FROM students WHERE year = 4 AND gpa NOT BETWEEN 2.8 AND 3.2 ORDER BY id ASC;",
+          "generated_sql": "SELECT id, name, major FROM students WHERE year = 4 AND gpa NOT BETWEEN 2.8 AND 3.2 ORDER BY id ASC;",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_exclusions_test-007",
+          "question": "Return the names and GPAs of Biology students whose year is not 1, 2, or 3, with results sorted by GPA ascending and then by name descending.",
+          "category": "exclusions",
+          "reference_sql": "SELECT name, gpa FROM students WHERE major = 'Biology' AND year NOT IN (1, 2, 3) ORDER BY gpa ASC, name DESC;",
+          "generated_sql": "SELECT name, gpa FROM students WHERE major = 'Biology' AND year NOT IN (1, 2, 3) ORDER BY gpa ASC, name DESC;",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_exclusions_test-005",
+          "question": "List the names and GPAs of students who are not Economics majors and whose GPA is not between 2.6 and 3.4 inclusive. Sort the results by GPA from highest to lowest, and if two students have the same GPA, put the name that comes first alphabetically first.",
+          "category": "exclusions",
+          "reference_sql": "SELECT name, gpa FROM students WHERE major != 'Economics' AND gpa NOT BETWEEN 2.6 AND 3.4 ORDER BY gpa DESC, name ASC;",
+          "generated_sql": "SELECT name, gpa FROM students WHERE major != 'Economics' AND gpa NOT BETWEEN 2.6 AND 3.4 ORDER BY gpa DESC, name ASC;",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_disjunctive_filters_test-001",
+          "question": "List the names and GPAs of students who are either Computer Science majors with a GPA of at least 3.5, or Biology majors in year 4 with a GPA of at least 3.2. Sort the results by GPA from highest to lowest, and if two students have the same GPA, sort by name alphabetically.",
+          "category": "compound_filters",
+          "reference_sql": "SELECT name, gpa FROM students WHERE (major = 'Computer Science' AND gpa >= 3.5) OR (major = 'Biology' AND year = 4 AND gpa >= 3.2) ORDER BY gpa DESC, name ASC;",
+          "generated_sql": "SELECT name, gpa FROM students WHERE (major = 'Computer Science' AND gpa >= 3.5) OR (major = 'Biology' AND year = 4 AND gpa >= 3.2) ORDER BY gpa DESC, name ASC;",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_disjunctive_filters_test-003",
+          "question": "Show every column for students whose major is Physics and whose GPA is at least 3.8, or whose major is Computer Science and whose year is 1 or 2 with a GPA of at least 3.4. Order the output by major alphabetically, then by GPA descending, then by name ascending.",
+          "category": "compound_filters",
+          "reference_sql": "SELECT id, name, major, year, gpa FROM students WHERE (major = 'Physics' AND gpa >= 3.8) OR (major = 'Computer Science' AND year IN (1, 2) AND gpa >= 3.4) ORDER BY major ASC, gpa DESC, name ASC;",
+          "generated_sql": "SELECT * FROM students WHERE (major = 'Physics' AND gpa >= 3.8) OR (major = 'Computer Science' AND year >= 1 AND gpa >= 3.4) ORDER BY major ASC, gpa DESC, name ASC;",
+          "correct": false,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_disjunctive_filters_test-002",
+          "question": "List the names and GPAs of students who are either Economics majors with a GPA of at least 3.2, or Mathematics majors in year 3 or 4 with a GPA of at least 3.0. Sort the results by GPA from highest to lowest, then by name alphabetically.",
+          "category": "compound_filters",
+          "reference_sql": "SELECT name, gpa FROM students WHERE (major = 'Economics' AND gpa >= 3.2) OR (major = 'Mathematics' AND year IN (3, 4) AND gpa >= 3.0) ORDER BY gpa DESC, name ASC;",
+          "generated_sql": "SELECT name, gpa FROM students WHERE (major = 'Economics' AND gpa >= 3.2) OR (major = 'Mathematics' AND (year = 3 OR year = 4) AND gpa >= 3.0) ORDER BY gpa DESC, name ASC;",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_disjunctive_filters_test-004",
+          "question": "Return each student's id, name, major, year, and GPA for students who are either Physics majors with GPA at least 3.6, or Biology majors in year 1 or 2 with GPA between 2.8 and 3.3 inclusive. Order the rows by major alphabetically, then by year ascending, then by GPA descending, and finally by name ascending.",
+          "category": "compound_filters",
+          "reference_sql": "SELECT id, name, major, year, gpa FROM students WHERE (major = 'Physics' AND gpa >= 3.6) OR (major = 'Biology' AND year IN (1, 2) AND gpa BETWEEN 2.8 AND 3.3) ORDER BY major ASC, year ASC, gpa DESC, name ASC;",
+          "generated_sql": "SELECT id, name, major, year, gpa FROM students WHERE (major = 'Physics' AND gpa >= 3.6) OR (major = 'Biology' AND (year = 1 OR year = 2) AND gpa BETWEEN 2.8 AND 3.3) ORDER BY major ASC, year ASC, gpa DESC, name ASC;",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_disjunctive_filters_test-006",
+          "question": "Show each student's id, name, major, year, and GPA for students who are either Physics majors with a GPA above 3.5, or Biology majors in years 2 or 3 with a GPA of at least 3.0. Order the output by major alphabetically, then by year ascending, then by GPA descending, and finally by name ascending.",
+          "category": "compound_filters",
+          "reference_sql": "SELECT id, name, major, year, gpa FROM students WHERE (major = 'Physics' AND gpa > 3.5) OR (major = 'Biology' AND year IN (2, 3) AND gpa >= 3.0) ORDER BY major ASC, year ASC, gpa DESC, name ASC;",
+          "generated_sql": "SELECT id, name, major, year, gpa FROM students WHERE (major = 'Physics' AND gpa > 3.5) OR (major = 'Biology' AND year >= 2 AND year <= 3) ORDER BY major ASC, year ASC, gpa DESC, name ASC;",
+          "correct": false,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_disjunctive_filters_test-007",
+          "question": "Return the names of students who are either Computer Science majors in year 1 or year 4 with a GPA of at least 3.2, or Economics majors with a GPA between 3.6 and 4.0 inclusive. Sort the names in ascending order.",
+          "category": "compound_filters",
+          "reference_sql": "SELECT name FROM students WHERE (major = 'Computer Science' AND year IN (1, 4) AND gpa >= 3.2) OR (major = 'Economics' AND gpa BETWEEN 3.6 AND 4.0) ORDER BY name ASC;",
+          "generated_sql": "SELECT name FROM students WHERE (major = 'Computer Science' AND year = 1 OR year = 4) AND gpa >= 3.2 OR (major = 'Economics' AND gpa >= 3.6 AND gpa <= 4.0) ORDER BY name ASC;",
+          "correct": false,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_disjunctive_filters_test-005",
+          "question": "List the names and GPAs of students who either are Mathematics majors with a GPA of at least 3.7 and are in year 2 or 3, or are Physics majors with a GPA of at least 3.4 and are in year 4. Sort the results by GPA from highest to lowest, then by name alphabetically.",
+          "category": "compound_filters",
+          "reference_sql": "SELECT name, gpa FROM students WHERE (major = 'Mathematics' AND year IN (2, 3) AND gpa >= 3.7) OR (major = 'Physics' AND year = 4 AND gpa >= 3.4) ORDER BY gpa DESC, name ASC;",
+          "generated_sql": "SELECT name, gpa FROM students WHERE (major = 'Mathematics' AND gpa >= 3.7 AND year >= 2) OR (major = 'Physics' AND gpa >= 3.4 AND year >= 4) ORDER BY gpa DESC, name ASC;",
+          "correct": false,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_group_filters_test-001",
+          "question": "Which majors have at least 3 students with year between 2 and 4 inclusive and GPA at least 3.2, and among those majors, only return the major and student count for groups whose average GPA is at least 3.5? Sort the results by student count descending, then major ascending.",
+          "category": "compound_filters",
+          "reference_sql": "SELECT major, COUNT(*) AS student_count FROM students WHERE year BETWEEN 2 AND 4 AND gpa >= 3.2 GROUP BY major HAVING COUNT(*) >= 3 AND AVG(gpa) >= 3.5 ORDER BY student_count DESC, major ASC;",
+          "generated_sql": "SELECT major, COUNT(*) AS student_count FROM students WHERE year BETWEEN 2 AND 4 AND gpa >= 3.2 GROUP BY major HAVING COUNT(*) >= 3 ORDER BY student_count DESC, major ASC;",
+          "correct": false,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_group_filters_test-002",
+          "question": "For each class year, find the years that have more than 2 students majoring in Computer Science, Economics, or Mathematics with GPA between 2.8 and 4.0 inclusive, and keep only the years whose average GPA is at least 3.1. Return the year and the number of matching students, ordered by year ascending.",
+          "category": "compound_filters",
+          "reference_sql": "SELECT year, COUNT(*) AS student_count FROM students WHERE major IN ('Computer Science', 'Economics', 'Mathematics') AND gpa BETWEEN 2.8 AND 4.0 GROUP BY year HAVING COUNT(*) > 2 AND AVG(gpa) >= 3.1 ORDER BY year ASC;",
+          "generated_sql": "SELECT year, COUNT(*) AS student_count FROM students WHERE major IN ('Computer Science', 'Economics', 'Mathematics') AND gpa BETWEEN 2.8 AND 4.0 GROUP BY year HAVING COUNT(*) > 2 AND AVG(gpa) >= 3.1 ORDER BY year ASC;",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_group_filters_test-003",
+          "question": "List the majors that have at least 2 students in year 1 or 2 with GPA strictly above 3.0, but only if the average GPA for that major is at most 3.7. Show the major and the average GPA, and sort by average GPA descending, then major ascending.",
+          "category": "compound_filters",
+          "reference_sql": "SELECT major, AVG(gpa) AS avg_gpa FROM students WHERE year IN (1, 2) AND gpa > 3.0 GROUP BY major HAVING COUNT(*) >= 2 AND AVG(gpa) <= 3.7 ORDER BY avg_gpa DESC, major ASC;",
+          "generated_sql": "SELECT major, AVG(gpa) AS avg_gpa FROM students WHERE year IN (1, 2) AND gpa > 3.0 GROUP BY major HAVING COUNT(*) >= 2 AND AVG(gpa) <= 3.7 ORDER BY avg_gpa DESC, major ASC;",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_group_filters_test-004",
+          "question": "Among students in year 3 or 4, find each major that has at least 2 students with GPA between 3.0 and 4.0 inclusive, and where the average GPA for that major in this filtered set is at least 3.4. Return the major and the number of students, ordered by the student count from highest to lowest, then major alphabetically.",
+          "category": "compound_filters",
+          "reference_sql": "SELECT major, COUNT(*) AS student_count FROM students WHERE year BETWEEN 3 AND 4 AND gpa BETWEEN 3.0 AND 4.0 GROUP BY major HAVING COUNT(*) >= 2 AND AVG(gpa) >= 3.4 ORDER BY student_count DESC, major ASC;",
+          "generated_sql": "SELECT major, COUNT(*) AS student_count FROM students WHERE year IN (3, 4) GROUP BY major HAVING COUNT(*) >= 2 AND AVG(gpa) >= 3.4 ORDER BY student_count DESC, major ASC;",
+          "correct": false,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_group_filters_test-006",
+          "question": "For each academic year, find the years that have more than 1 Biology, Physics, or Mathematics student with GPA of at least 2.9, and whose average GPA across those students is at most 3.6. Return the year and the average GPA, sorted by year from smallest to largest.",
+          "category": "compound_filters",
+          "reference_sql": "SELECT year, AVG(gpa) AS avg_gpa FROM students WHERE major IN ('Biology', 'Physics', 'Mathematics') AND gpa >= 2.9 GROUP BY year HAVING COUNT(*) > 1 AND AVG(gpa) <= 3.6 ORDER BY year ASC;",
+          "generated_sql": "SELECT year, AVG(gpa) AS avg_gpa FROM students WHERE major IN ('Biology', 'Physics', 'Mathematics') AND gpa >= 2.9 AND AVG(gpa) <= 3.6 GROUP BY year HAVING COUNT(*) > 1 ORDER BY year ASC;",
+          "correct": false,
+          "executed": false,
+          "execution_status": {
+            "primary": "invalid",
+            "alternate": "invalid"
+          }
+        },
+        {
+          "id": "api_group_filters_test-007",
+          "question": "List the majors that have at least 3 students from years 3 through 4 with GPA above 3.1, and whose average GPA for those students is at least 3.5. Show the major and the number of matching students, ordered by major in reverse alphabetical order.",
+          "category": "compound_filters",
+          "reference_sql": "SELECT major, COUNT(*) AS student_count FROM students WHERE year BETWEEN 3 AND 4 AND gpa > 3.1 GROUP BY major HAVING COUNT(*) >= 3 AND AVG(gpa) >= 3.5 ORDER BY major DESC;",
+          "generated_sql": "SELECT major, COUNT(*) AS num_students FROM students WHERE year BETWEEN 3 AND 4 AND gpa > 3.1 GROUP BY major HAVING COUNT(*) >= 3 ORDER BY major DESC, num_students DESC;",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_group_filters_test-005",
+          "question": "Among students in Computer Science, Economics, or Mathematics who are in year 2 through year 4 and have a GPA of at least 3.0, which majors have at least 2 students and an average GPA below 3.6? Return each qualifying major with its student count, ordered by the count from highest to lowest, then by major alphabetically.",
+          "category": "compound_filters",
+          "reference_sql": "SELECT major, COUNT(*) AS student_count FROM students WHERE major IN ('Computer Science', 'Economics', 'Mathematics') AND year BETWEEN 2 AND 4 AND gpa >= 3.0 GROUP BY major HAVING COUNT(*) >= 2 AND AVG(gpa) < 3.6 ORDER BY student_count DESC, major ASC;",
+          "generated_sql": "SELECT major, COUNT(*) AS student_count FROM students WHERE major IN ('Computer Science', 'Economics', 'Mathematics') AND year BETWEEN 2 AND 4 AND gpa >= 3.0 GROUP BY major HAVING COUNT(*) >= 2 AND AVG(gpa) < 3.6 ORDER BY student_count DESC, major ASC;",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_excluded_ranges_test-001",
+          "question": "Which Biology majors are in year 3 or 4 and have a GPA not between 2.4 and 3.1 inclusive? Return each student's name and GPA, sorted by GPA from highest to lowest, then name alphabetically.",
+          "category": "compound_filters",
+          "reference_sql": "SELECT name, gpa FROM students WHERE major = 'Biology' AND year IN (3, 4) AND gpa NOT BETWEEN 2.4 AND 3.1 ORDER BY gpa DESC, name ASC;",
+          "generated_sql": "SELECT name, gpa FROM students WHERE major = 'Biology' AND year IN (3, 4) AND gpa NOT BETWEEN 2.4 AND 3.1 ORDER BY gpa DESC, name ASC;",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_excluded_ranges_test-002",
+          "question": "List the Computer Science students whose year is 2 and whose GPA is not between 3.0 and 3.6 inclusive. Show their id, name, and year, ordered by id ascending.",
+          "category": "compound_filters",
+          "reference_sql": "SELECT id, name, year FROM students WHERE major = 'Computer Science' AND year = 2 AND gpa NOT BETWEEN 3.0 AND 3.6 ORDER BY id ASC;",
+          "generated_sql": "SELECT id, name, year FROM students WHERE major = 'Computer Science' AND year = 2 AND gpa NOT BETWEEN 3.0 AND 3.6 ORDER BY id ASC;",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_excluded_ranges_test-004",
+          "question": "For Physics students in year 1 or year 2, give the id, name, and GPA when the GPA is not between 1.9 and 2.5 inclusive. Order the results by year ascending, then GPA descending, then id ascending.",
+          "category": "compound_filters",
+          "reference_sql": "SELECT id, name, gpa FROM students WHERE major = 'Physics' AND year IN (1, 2) AND gpa NOT BETWEEN 1.9 AND 2.5 ORDER BY year ASC, gpa DESC, id ASC;",
+          "generated_sql": "SELECT id, name, gpa FROM students WHERE major = 'Physics' AND (year = 1 OR year = 2) AND gpa NOT BETWEEN 1.9 AND 2.5 ORDER BY year ASC, gpa DESC, id ASC;",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_excluded_ranges_test-003",
+          "question": "Among Economics majors in year 4, list each student's id, name, and GPA, but exclude anyone whose GPA is between 2.2 and 3.4 inclusive. Sort the results by GPA from highest to lowest, then by id from lowest to highest.",
+          "category": "compound_filters",
+          "reference_sql": "SELECT id, name, gpa FROM students WHERE major = 'Economics' AND year = 4 AND gpa NOT BETWEEN 2.2 AND 3.4 ORDER BY gpa DESC, id ASC;",
+          "generated_sql": "SELECT id, name, gpa FROM students WHERE major = 'Economics' AND year = 4 AND gpa BETWEEN 2.2 AND 3.4 ORDER BY gpa DESC, id ASC;",
+          "correct": false,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_excluded_ranges_test-006",
+          "question": "Which student IDs, names, and years belong to Economics majors in year 3 whose GPA is not between 2.6 and 3.2 inclusive? Return the rows ordered by year ascending, then ID ascending.",
+          "category": "compound_filters",
+          "reference_sql": "SELECT id, name, year FROM students WHERE major = 'Economics' AND year = 3 AND gpa NOT BETWEEN 2.6 AND 3.2 ORDER BY year ASC, id ASC;",
+          "generated_sql": "SELECT id, name, year FROM students WHERE major = 'Economics' AND year = 3 AND gpa NOT BETWEEN 2.6 AND 3.2 ORDER BY year ASC, id ASC;",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "api_excluded_ranges_test-005",
+          "question": "List the names and GPAs of Mathematics majors in year 1 or year 4 whose GPA is not between 2.0 and 3.0 inclusive, and sort the results by GPA ascending, then name ascending.",
+          "category": "compound_filters",
+          "reference_sql": "SELECT name, gpa FROM students WHERE major = 'Mathematics' AND year IN (1, 4) AND gpa NOT BETWEEN 2.0 AND 3.0 ORDER BY gpa ASC, name ASC;",
+          "generated_sql": "SELECT name, gpa FROM students WHERE major = 'Mathematics' AND year IN (1, 4) AND gpa NOT BETWEEN 2.0 AND 3.0 ORDER BY gpa ASC, name ASC;",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "join-test-001",
+          "question": "How many Computer Science students are enrolled in at least two different courses?",
+          "category": "joins",
+          "reference_sql": "SELECT COUNT(*) FROM (SELECT s.id FROM students AS s JOIN enrollments AS e ON s.id = e.student_id WHERE s.major = 'Computer Science' GROUP BY s.id HAVING COUNT(DISTINCT e.course_code) >= 2) AS multi_course_students;",
+          "generated_sql": "SELECT COUNT(DISTINCT student_id) FROM students WHERE major = 'Computer Science' AND COUNT(DISTINCT course_code) >= 2;",
+          "correct": false,
+          "executed": false,
+          "execution_status": {
+            "primary": "invalid",
+            "alternate": "invalid"
+          }
+        },
+        {
+          "id": "join-test-002",
+          "question": "List the names of Computer Science students who are not enrolled in any course.",
+          "category": "joins",
+          "reference_sql": "SELECT s.name FROM students AS s LEFT JOIN enrollments AS e ON s.id = e.student_id WHERE s.major = 'Computer Science' AND e.student_id IS NULL;",
+          "generated_sql": "SELECT name FROM students WHERE major = 'Computer Science' AND id NOT IN (SELECT student_id FROM enrollments);",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "join-test-003",
+          "question": "How many Mathematics students are enrolled in at least two different courses?",
+          "category": "joins",
+          "reference_sql": "SELECT COUNT(*) FROM (SELECT s.id FROM students AS s JOIN enrollments AS e ON s.id = e.student_id WHERE s.major = 'Mathematics' GROUP BY s.id HAVING COUNT(DISTINCT e.course_code) >= 2) AS multi_course_students;",
+          "generated_sql": "SELECT COUNT(DISTINCT student_id) FROM students WHERE major = 'Mathematics' AND COUNT(DISTINCT course_code) >= 2;",
+          "correct": false,
+          "executed": false,
+          "execution_status": {
+            "primary": "invalid",
+            "alternate": "invalid"
+          }
+        },
+        {
+          "id": "join-test-004",
+          "question": "List the names of Mathematics students who are not enrolled in any course.",
+          "category": "joins",
+          "reference_sql": "SELECT s.name FROM students AS s LEFT JOIN enrollments AS e ON s.id = e.student_id WHERE s.major = 'Mathematics' AND e.student_id IS NULL;",
+          "generated_sql": "SELECT s.name FROM students AS s WHERE s.major = 'Mathematics' AND s.id NOT IN (SELECT student_id FROM enrollments);",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "join-test-005",
+          "question": "How many Biology students are enrolled in at least two different courses?",
+          "category": "joins",
+          "reference_sql": "SELECT COUNT(*) FROM (SELECT s.id FROM students AS s JOIN enrollments AS e ON s.id = e.student_id WHERE s.major = 'Biology' GROUP BY s.id HAVING COUNT(DISTINCT e.course_code) >= 2) AS multi_course_students;",
+          "generated_sql": "SELECT COUNT(DISTINCT student_id) FROM students WHERE major = 'Biology' AND COUNT(DISTINCT course_code) >= 2;",
+          "correct": false,
+          "executed": false,
+          "execution_status": {
+            "primary": "invalid",
+            "alternate": "invalid"
+          }
+        },
+        {
+          "id": "join-test-006",
+          "question": "List the names of Biology students who are not enrolled in any course.",
+          "category": "joins",
+          "reference_sql": "SELECT s.name FROM students AS s LEFT JOIN enrollments AS e ON s.id = e.student_id WHERE s.major = 'Biology' AND e.student_id IS NULL;",
+          "generated_sql": "SELECT s.name FROM students AS s WHERE s.major = 'Biology' AND s.id NOT IN (SELECT student_id FROM enrollments);",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "join-test-007",
+          "question": "How many Economics students are enrolled in at least two different courses?",
+          "category": "joins",
+          "reference_sql": "SELECT COUNT(*) FROM (SELECT s.id FROM students AS s JOIN enrollments AS e ON s.id = e.student_id WHERE s.major = 'Economics' GROUP BY s.id HAVING COUNT(DISTINCT e.course_code) >= 2) AS multi_course_students;",
+          "generated_sql": "SELECT COUNT(DISTINCT student_id) FROM students WHERE major = 'Economics' AND student_id IN (SELECT student_id FROM enrollments GROUP BY student_id HAVING COUNT(*) >= 2);",
+          "correct": false,
+          "executed": false,
+          "execution_status": {
+            "primary": "invalid",
+            "alternate": "invalid"
+          }
+        },
+        {
+          "id": "join-test-008",
+          "question": "List the names of Economics students who are not enrolled in any course.",
+          "category": "joins",
+          "reference_sql": "SELECT s.name FROM students AS s LEFT JOIN enrollments AS e ON s.id = e.student_id WHERE s.major = 'Economics' AND e.student_id IS NULL;",
+          "generated_sql": "SELECT s.name FROM students AS s WHERE s.major = 'Economics' AND s.id NOT IN (SELECT student_id FROM enrollments);",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        },
+        {
+          "id": "join-test-009",
+          "question": "How many Physics students are enrolled in at least two different courses?",
+          "category": "joins",
+          "reference_sql": "SELECT COUNT(*) FROM (SELECT s.id FROM students AS s JOIN enrollments AS e ON s.id = e.student_id WHERE s.major = 'Physics' GROUP BY s.id HAVING COUNT(DISTINCT e.course_code) >= 2) AS multi_course_students;",
+          "generated_sql": "SELECT COUNT(DISTINCT student_id) FROM students WHERE major = 'Physics' AND COUNT(DISTINCT course_code) >= 2;",
+          "correct": false,
+          "executed": false,
+          "execution_status": {
+            "primary": "invalid",
+            "alternate": "invalid"
+          }
+        },
+        {
+          "id": "join-test-010",
+          "question": "List the names of Physics students who are not enrolled in any course.",
+          "category": "joins",
+          "reference_sql": "SELECT s.name FROM students AS s LEFT JOIN enrollments AS e ON s.id = e.student_id WHERE s.major = 'Physics' AND e.student_id IS NULL;",
+          "generated_sql": "SELECT s.name FROM students AS s WHERE s.major = 'Physics' AND s.id NOT IN (SELECT student_id FROM enrollments);",
+          "correct": true,
+          "executed": true,
+          "execution_status": {
+            "primary": "ok",
+            "alternate": "ok"
+          }
+        }
+      ]
+    }
+  }
+}
