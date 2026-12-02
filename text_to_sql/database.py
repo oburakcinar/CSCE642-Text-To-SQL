@@ -54,7 +54,7 @@ POPULATIONS = tuple(_STUDENT_ROWS)
 STUDENT_MAJORS = tuple(sorted({row[2] for students in _STUDENT_ROWS.values() for row in students}))
 
 
-def create_student_database(
+def _create_students_only(
     population: str = "primary", *, path: str | Path = ":memory:"
 ) -> sqlite3.Connection:
     """Create and seed the students table in memory or at a SQLite file path."""
@@ -69,6 +69,58 @@ def create_student_database(
             connection.executemany(
                 "INSERT INTO students (id, name, major, year, gpa) VALUES (?, ?, ?, ?, ?)",
                 _STUDENT_ROWS[population],
+            )
+    except Exception:
+        connection.close()
+        raise
+    return connection
+
+
+ENROLLMENT_SCHEMA = """\
+CREATE TABLE enrollments (
+    student_id INTEGER NOT NULL REFERENCES students(id),
+    course_code TEXT NOT NULL,
+    PRIMARY KEY (student_id, course_code)
+);
+"""
+
+JOIN_SCHEMA = STUDENT_SCHEMA.rstrip().rstrip(";") + ";\n\n" + ENROLLMENT_SCHEMA
+
+
+# Student IDs in each roster refer to the corresponding population.
+_COURSE_ROSTERS = {
+    "primary": {
+        "CSCE 642": (1, 2, 11),
+        "CSCE 629": (1, 6, 7, 9),
+        "MATH 308": (2, 4, 7, 15),
+        "STAT 302": (3, 5, 9, 13),
+    },
+    "alternate": {
+        "CSCE 642": (2, 5, 6, 9),
+        "CSCE 629": (2, 4, 7, 12),
+        "MATH 308": (1, 6, 8, 11, 12),
+        "STAT 302": (3, 5, 10),
+    },
+}
+
+
+def create_student_database(
+    population: str = "primary", *, path: str | Path = ":memory:"
+) -> sqlite3.Connection:
+    """Create and seed the students and enrollments tables."""
+    connection = _create_students_only(population, path=path)
+    try:
+        connection.execute("PRAGMA foreign_keys = ON")
+        with connection:
+            connection.execute("BEGIN")
+            connection.execute(ENROLLMENT_SCHEMA)
+            connection.executemany(
+                "INSERT INTO enrollments (student_id, course_code) VALUES (?, ?)",
+                (
+                    (student_id, course_code)
+                    for course_code, roster in _COURSE_ROSTERS[population].items()
+                    for student_id in roster
+                ),
             )
     except Exception:
         connection.close()
