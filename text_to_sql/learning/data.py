@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal
 
-from ..database import POPULATIONS, STUDENT_SCHEMA, create_student_database
+from ..database import POPULATIONS, JOIN_SCHEMA, create_student_database
 from ..executor import execute_query
 from .generation import TOPICS, sql_shape, validate_generated_sql
 
@@ -75,7 +75,7 @@ def sql_prompt(question: str) -> list[dict[str, str]]:
             "role": "system",
             "content": "Write one read-only SQLite query to answer the question. Return SQL only.",
         },
-        {"role": "user", "content": f"Schema:\n{STUDENT_SCHEMA}\nQuestion: {question}"},
+        {"role": "user", "content": f"Schema:\n{JOIN_SCHEMA}\nQuestion: {question}"},
     ]
 
 
