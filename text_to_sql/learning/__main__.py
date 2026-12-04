@@ -7,6 +7,7 @@ import os
 from importlib.util import find_spec
 from pathlib import Path
 
+from ..database import LARGE_STUDENT_COUNT
 from .data import DEFAULT_DATA_DIR, validate_data
 from .generation.client import API_KEY_ENV, DEFAULT_MODEL
 from .rewards import GRPO_REWARDS
@@ -92,6 +93,12 @@ def main() -> None:
     evaluate.add_argument("--cpu", action="store_true", help="Run on CPU")
     _dataset_args(evaluate)
 
+    for command in (grpo, evaluate):
+        command.add_argument(
+            "--large-table", action="store_true",
+            help=f"Use {LARGE_STUDENT_COUNT:,} students per SQLite population",
+        )
+
     args = parser.parse_args()
     if args.command == "generate-data":
         from .generation.client import APIError, TamuClient
@@ -142,15 +149,17 @@ def main() -> None:
             cpu=args.cpu,
             data_dir=args.data_dir,
             only=args.only,
+            large_table=args.large_table,
         )
         output = args.output
         if output is None:
-            filename = "evaluation.json"
+            stem = "evaluation"
             if len(report["models"]) == 1:
                 model = next(iter(report["models"]))
                 name = "base" if model == "pretrained" else model
-                filename = f"{name}-evaluation.json"
-            output = Path("runs") / filename
+                stem = f"{name}-evaluation"
+            suffix = "-large-table" if args.large_table else ""
+            output = Path("runs") / f"{stem}{suffix}.json"
         output.parent.mkdir(parents=True, exist_ok=True)
         output.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
         for name, metrics in report["models"].items():
@@ -185,6 +194,7 @@ def main() -> None:
             max_completion_length=args.max_completion_length,
             temperature=args.temperature,
             reward=args.reward,
+            large_table=args.large_table,
         )
 
 

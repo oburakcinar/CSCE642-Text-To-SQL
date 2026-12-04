@@ -5,7 +5,7 @@ from collections.abc import Iterator
 from contextlib import closing
 from dataclasses import dataclass
 
-from .database import POPULATIONS, create_student_database
+from .database import LARGE_STUDENT_COUNT, POPULATIONS, create_student_database
 from .executor import QueryResult, QueryStatus, SQLValue, execute_query
 
 
@@ -20,24 +20,28 @@ class ExecutionComparison:
 
 
 def _execute_result_pairs(
-    candidate_sql: str, reference_sql: str
+    candidate_sql: str, reference_sql: str, *, large_table: bool
 ) -> Iterator[tuple[str, QueryResult, QueryResult]]:
+    # The four courses can produce multiple enrollment rows per student.
+    query_options = {"max_rows": 4 * LARGE_STUDENT_COUNT} if large_table else {}
     for population in POPULATIONS:
-        with closing(create_student_database(population)) as connection:
-            reference = execute_query(connection, reference_sql)
+        with closing(create_student_database(population, large_table=large_table)) as connection:
+            reference = execute_query(connection, reference_sql, **query_options)
             if reference.status != "ok":
                 raise ValueError(f"Reference query failed on {population}: {reference.error}")
-            candidate = execute_query(connection, candidate_sql)
+            candidate = execute_query(connection, candidate_sql, **query_options)
         yield population, candidate, reference
 
 
 def compare_queries(
-    candidate_sql: str, reference_sql: str, *, ordered: bool = False
+    candidate_sql: str, reference_sql: str, *, ordered: bool = False, large_table: bool = False
 ) -> ExecutionComparison:
     """Score a query and report its execution status for each population."""
     matches_all = True
     statuses = {}
-    for population, candidate, reference in _execute_result_pairs(candidate_sql, reference_sql):
+    for population, candidate, reference in _execute_result_pairs(
+        candidate_sql, reference_sql, large_table=large_table
+    ):
         statuses[population] = candidate.status
         if candidate.status != "ok" or len(candidate.columns) != len(reference.columns):
             matches_all = False
@@ -52,9 +56,12 @@ def compare_queries(
     return ExecutionComparison(matches_all, statuses)
 
 
-def execution_reward(candidate_sql: str, reference_sql: str, *, ordered: bool = False) -> int:
+def execution_reward(
+    candidate_sql: str, reference_sql: str, *, ordered: bool = False, large_table: bool = False
+) -> int:
     """Return 1 when the candidate matches the reference on every population."""
-    return int(compare_queries(candidate_sql, reference_sql, ordered=ordered).matches)
+    result = compare_queries(candidate_sql, reference_sql, ordered=ordered, large_table=large_table)
+    return int(result.matches)
 
 
 def _ordered_shared_rows(
@@ -62,6 +69,8 @@ def _ordered_shared_rows(
     reference_rows: tuple[tuple[SQLValue, ...], ...],
 ) -> int:
     """Count the longest shared subsequence so omitted rows can still earn credit."""
+    if candidate_rows == reference_rows:
+        return len(reference_rows)
     previous = [0] * (len(reference_rows) + 1)
     for candidate_row in candidate_rows:
         current = [0]
@@ -74,10 +83,14 @@ def _ordered_shared_rows(
     return previous[-1]
 
 
-def execution_overlap_reward(candidate_sql: str, reference_sql: str, *, ordered: bool = False) -> float:
+def execution_overlap_reward(
+    candidate_sql: str, reference_sql: str, *, ordered: bool = False, large_table: bool = False
+) -> float:
     """Average row intersection over union across the database populations."""
     scores = []
-    for _, candidate, reference in _execute_result_pairs(candidate_sql, reference_sql):
+    for _, candidate, reference in _execute_result_pairs(
+        candidate_sql, reference_sql, large_table=large_table
+    ):
         if candidate.status != "ok" or len(candidate.columns) != len(reference.columns):
             continue
         if ordered:

@@ -2,7 +2,7 @@
 
 This project fine-tunes `Qwen/Qwen2.5-Coder-0.5B-Instruct` to translate English questions into read-only SQLite queries. It compares the pretrained model, a supervised fine-tuning (SFT) baseline, and the SFT model continued with Group Relative Policy Optimization (GRPO).
 
-The database has one synthetic `students(id, name, major, year, gpa)` table with two data populations. GRPO samples several SQL responses to each question. The default binary reward is `1` when results match the reference on both populations and `0` otherwise.
+The synthetic database has `students(id, name, major, year, gpa)` and `enrollments(student_id, course_code)` tables, each with two data populations. GRPO samples several SQL responses to each question. The default binary reward is `1` when results match the reference on both populations and `0` otherwise.
 
 ## Setup
 
@@ -76,6 +76,28 @@ python -m text_to_sql.learning grpo \
 ```
 
 The reward uses row intersection over union. Returning seven of ten correct rows with no extras earns `0.70`. Duplicate rows count by occurrence, and extra rows lower the score. For ordered results, shared rows must occur in the same relative order. The reward averages the two population scores. Two empty results with the same column count score `1`, and a failed query or column-count mismatch scores `0`. Use `--reward binary` for the exact-match training reward.
+
+### Train and evaluate with 1,000 students
+
+Add `--large-table` to GRPO to execute the candidate and reference SQL on two populations of 1,000 students each. The mode keeps the original rows and adds reproducible students and enrollments. It works with either reward and uses the same question files. The standard mode uses the original 16- and 14-student populations.
+
+```bash
+python -m text_to_sql.learning grpo \
+  --sft-checkpoint runs/sft-joins \
+  --data-dir data-joins \
+  --reward overlap \
+  --large-table \
+  --output-dir runs/grpo-overlap-joins-large-table
+
+python -m text_to_sql.learning evaluate \
+  --sft-checkpoint runs/sft-joins \
+  --grpo-checkpoint runs/grpo-overlap-joins-large-table \
+  --data-dir data-joins \
+  --large-table \
+  --output runs/joins-large-table-evaluation.json
+```
+
+Use the same table mode when comparing checkpoints. The training and evaluation reports record the mode in `large_table`.
 
 ## Evaluate one model or use the validation split
 

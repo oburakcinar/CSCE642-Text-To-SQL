@@ -1,5 +1,6 @@
 """Fine-tune a model with execution-based GRPO."""
 
+from functools import partial, update_wrapper
 from pathlib import Path
 
 from datasets import Dataset
@@ -20,6 +21,7 @@ def train_grpo(
     max_completion_length: int,
     temperature: float,
     reward: str = "binary",
+    large_table: bool = False,
 ) -> None:
     if reward not in GRPO_REWARDS:
         raise ValueError(f"Unknown GRPO reward {reward!r}")
@@ -48,11 +50,15 @@ def train_grpo(
     )
     set_seed(options.seed)
     model, tokenizer = load_model(source, trainable=True)
+    score = GRPO_REWARDS[reward]
+    reward_func = update_wrapper(partial(score, large_table=large_table), score)
     trainer = GRPOTrainer(
         model=model,
         processing_class=tokenizer,
-        reward_funcs=GRPO_REWARDS[reward],
+        reward_funcs=reward_func,
         train_dataset=train_dataset,
         args=config,
     )
-    train_and_save(trainer, source=source, data_dir=options.data_dir, reward=reward)
+    train_and_save(
+        trainer, source=source, data_dir=options.data_dir, reward=reward, large_table=large_table
+    )

@@ -49,7 +49,14 @@ class TrainingOptions:
         }
 
 
-def train_and_save(trainer, *, source: str | Path, data_dir: Path, reward: str | None = None) -> None:
+def train_and_save(
+    trainer,
+    *,
+    source: str | Path,
+    data_dir: Path,
+    reward: str | None = None,
+    large_table: bool = False,
+) -> None:
     import torch
 
     result = trainer.train()
@@ -69,5 +76,6 @@ def train_and_save(trainer, *, source: str | Path, data_dir: Path, reward: str |
         }
         if reward is not None:
             run["reward"] = reward
+            run["large_table"] = large_table
         path = Path(trainer.args.output_dir) / "run.json"
         path.write_text(json.dumps(run, indent=2) + "\n", encoding="utf-8")

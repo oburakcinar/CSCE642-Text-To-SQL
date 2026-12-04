@@ -1,7 +1,10 @@
 """Schema and reproducible data for the student-records task."""
 
 import sqlite3
+from functools import cache
+from itertools import product
 from pathlib import Path
+from random import Random
 
 
 STUDENT_SCHEMA = """\
@@ -52,28 +55,7 @@ _STUDENT_ROWS = {
 }
 POPULATIONS = tuple(_STUDENT_ROWS)
 STUDENT_MAJORS = tuple(sorted({row[2] for students in _STUDENT_ROWS.values() for row in students}))
-
-
-def _create_students_only(
-    population: str = "primary", *, path: str | Path = ":memory:"
-) -> sqlite3.Connection:
-    """Create and seed the students table in memory or at a SQLite file path."""
-    if population not in _STUDENT_ROWS:
-        raise ValueError(f"Unknown student population {population!r}")
-
-    connection = sqlite3.connect(path)
-    try:
-        with connection:
-            connection.execute("BEGIN")
-            connection.execute(STUDENT_SCHEMA)
-            connection.executemany(
-                "INSERT INTO students (id, name, major, year, gpa) VALUES (?, ?, ?, ?, ?)",
-                _STUDENT_ROWS[population],
-            )
-    except Exception:
-        connection.close()
-        raise
-    return connection
+LARGE_STUDENT_COUNT = 1_000
 
 
 ENROLLMENT_SCHEMA = """\
@@ -103,24 +85,75 @@ _COURSE_ROSTERS = {
     },
 }
 
+_FIRST_NAMES = (
+    "Ada", "Adrian", "Amir", "Anika", "Avery", "Carmen", "Dara", "Eli", "Ellis",
+    "Farah", "Hana", "Imani", "Iris", "Jaden", "Jules", "Kai", "Lena", "Luis",
+    "Mara", "Miles", "Mira", "Nora", "Omar", "Ren", "Riley", "Sage", "Silas",
+    "Suri", "Talia", "Tariq", "Tess", "Uma", "Val", "Wren", "Yara", "Zane",
+)
+_LAST_NAMES = (
+    "Adler", "Banerjee", "Bennett", "Cho", "Das", "Diaz", "Fischer", "Gupta",
+    "Ito", "Kaur", "Keller", "Kim", "Liu", "Lopez", "Mensah", "Miller",
+    "Mori", "Nair", "Ochoa", "Reed", "Reyes", "Roy", "Saito", "Shaw",
+    "Singh", "Stone", "Torres", "Tran", "Yusuf", "Zhang",
+)
+_GPA_CUTOFFS = (200, 240, 250, 270, 280, 290, 300, 310, 320, 330, 340, 350, 360, 370, 380, 390, 400)
+
+
+@cache
+def _additional_rows(population: str) -> tuple[
+    tuple[tuple[int, str, str, int, float], ...], tuple[tuple[int, str], ...]
+]:
+    """Generate reproducible students and enrollments for the larger population."""
+    rng = Random(642 + POPULATIONS.index(population))
+    seed_rows = _STUDENT_ROWS[population]
+    names = rng.sample(list(product(_FIRST_NAMES, _LAST_NAMES)), LARGE_STUDENT_COUNT - len(seed_rows))
+    students = []
+    enrollments = []
+    for student_id, (first, last) in enumerate(names, start=len(seed_rows) + 1):
+        major = rng.choice(STUDENT_MAJORS)
+        year = rng.randint(1, 4)
+        # Sample exact cutoffs alongside a broad GPA range to exercise inclusive filters.
+        gpa = rng.choice(_GPA_CUTOFFS) if rng.random() < 0.3 else rng.randint(195, 399)
+        students.append((student_id, f"{first} {last}", major, year, gpa / 100))
+        for course_code in _COURSE_ROSTERS[population]:
+            if rng.random() < 0.4:
+                enrollments.append((student_id, course_code))
+    return tuple(students), tuple(enrollments)
+
 
 def create_student_database(
-    population: str = "primary", *, path: str | Path = ":memory:"
+    population: str = "primary", *, path: str | Path = ":memory:", large_table: bool = False
 ) -> sqlite3.Connection:
     """Create and seed the students and enrollments tables."""
-    connection = _create_students_only(population, path=path)
+    if population not in _STUDENT_ROWS:
+        raise ValueError(f"Unknown student population {population!r}")
+
+    students = _STUDENT_ROWS[population]
+    enrollments = tuple(
+        (student_id, course_code)
+        for course_code, roster in _COURSE_ROSTERS[population].items()
+        for student_id in roster
+    )
+    if large_table:
+        extra_students, extra_enrollments = _additional_rows(population)
+        students += extra_students
+        enrollments += extra_enrollments
+
+    connection = sqlite3.connect(path)
     try:
         connection.execute("PRAGMA foreign_keys = ON")
         with connection:
             connection.execute("BEGIN")
+            connection.execute(STUDENT_SCHEMA)
+            connection.executemany(
+                "INSERT INTO students (id, name, major, year, gpa) VALUES (?, ?, ?, ?, ?)",
+                students,
+            )
             connection.execute(ENROLLMENT_SCHEMA)
             connection.executemany(
                 "INSERT INTO enrollments (student_id, course_code) VALUES (?, ?)",
-                (
-                    (student_id, course_code)
-                    for course_code, roster in _COURSE_ROSTERS[population].items()
-                    for student_id in roster
-                ),
+                enrollments,
             )
     except Exception:
         connection.close()

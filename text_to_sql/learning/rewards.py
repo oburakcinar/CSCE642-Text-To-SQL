@@ -20,9 +20,14 @@ def _score_completions(
     completions: list[list[dict[str, str]]],
     reference_sql: list[str],
     ordered: list[bool],
+    *,
+    large_table: bool,
 ) -> list[float]:
     return [
-        float(score(extract_sql(completion[0]["content"]), reference, ordered=is_ordered))
+        float(score(
+            extract_sql(completion[0]["content"]), reference,
+            ordered=is_ordered, large_table=large_table,
+        ))
         for completion, reference, is_ordered in zip(completions, reference_sql, ordered, strict=True)
     ]
 
@@ -31,20 +36,24 @@ def sql_reward(
     completions: list[list[dict[str, str]]],
     reference_sql: list[str],
     ordered: list[bool],
+    *,
+    large_table: bool = False,
     **_kwargs,
 ) -> list[float]:
     """Return one binary SQLite reward per TRL conversational completion."""
-    return _score_completions(execution_reward, completions, reference_sql, ordered)
+    return _score_completions(execution_reward, completions, reference_sql, ordered, large_table=large_table)
 
 
 def sql_overlap_reward(
     completions: list[list[dict[str, str]]],
     reference_sql: list[str],
     ordered: list[bool],
+    *,
+    large_table: bool = False,
     **_kwargs,
 ) -> list[float]:
     """Return one fractional row-overlap reward per TRL conversational completion."""
-    return _score_completions(execution_overlap_reward, completions, reference_sql, ordered)
+    return _score_completions(execution_overlap_reward, completions, reference_sql, ordered, large_table=large_table)
 
 
 GRPO_REWARDS = {"binary": sql_reward, "overlap": sql_overlap_reward}

@@ -1,6 +1,8 @@
 import unittest
+from contextlib import closing
 
-from text_to_sql import execution_overlap_reward
+from text_to_sql import create_student_database, execution_overlap_reward
+from text_to_sql.evaluator import compare_queries
 from text_to_sql.learning.rewards import sql_overlap_reward, sql_reward
 
 
@@ -49,3 +51,40 @@ class OverlapRewardTests(unittest.TestCase):
         ]
         self.assertEqual(sql_overlap_reward(completions, [reference] * 2, [False] * 2), [0.7, 1.0])
         self.assertEqual(sql_reward(completions, [reference] * 2, [False] * 2), [0.0, 1.0])
+
+
+class LargeTableTests(unittest.TestCase):
+    def test_large_populations_preserve_original_rows_and_add_enrollments(self):
+        for population, original_size in (("primary", 16), ("alternate", 14)):
+            with (
+                self.subTest(population=population),
+                closing(create_student_database(population)) as original,
+                closing(create_student_database(population, large_table=True)) as expanded,
+            ):
+                original_students = original.execute("SELECT * FROM students ORDER BY id").fetchall()
+                all_students = expanded.execute("SELECT * FROM students ORDER BY id").fetchall()
+                self.assertEqual(len(original_students), original_size)
+                self.assertEqual(len(all_students), 1_000)
+                self.assertEqual(all_students[:original_size], original_students)
+                self.assertEqual(
+                    expanded.execute(
+                        "SELECT * FROM enrollments WHERE student_id <= ? ORDER BY student_id, course_code",
+                        (original_size,),
+                    ).fetchall(),
+                    original.execute("SELECT * FROM enrollments ORDER BY student_id, course_code").fetchall(),
+                )
+                self.assertEqual(expanded.execute("PRAGMA foreign_key_check").fetchall(), [])
+
+    def test_grpo_rewards_switch_populations_with_large_table(self):
+        reference = "SELECT id FROM students"
+        completions = [[{"role": "assistant", "content": reference + " WHERE id <= 700"}]]
+        self.assertEqual(sql_overlap_reward(completions, [reference], [False]), [1.0])
+        self.assertEqual(sql_overlap_reward(completions, [reference], [False], large_table=True), [0.7])
+        self.assertEqual(sql_reward(completions, [reference], [False], large_table=True), [0.0])
+
+    def test_large_join_results_can_exceed_one_thousand_rows(self):
+        query = "SELECT * FROM students JOIN enrollments ON students.id = enrollments.student_id"
+        with closing(create_student_database(large_table=True)) as connection:
+            size = connection.execute(f"SELECT COUNT(*) FROM ({query})").fetchone()[0]
+        self.assertGreater(size, 1_000)
+        self.assertTrue(compare_queries(query, query, large_table=True).matches)

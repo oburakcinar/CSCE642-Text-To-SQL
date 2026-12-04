@@ -28,6 +28,8 @@ def _evaluate_model(
     questions: list[Question],
     device: torch.device,
     max_completion_length: int,
+    *,
+    large_table: bool,
 ) -> dict:
     model, tokenizer = load_model(source)
     model.to(device).eval()
@@ -50,7 +52,7 @@ def _evaluate_model(
         generated = model.generate(**inputs, generation_config=generation)
         completion = tokenizer.decode(generated[0, inputs.input_ids.shape[1]:], skip_special_tokens=True)
         sql = extract_sql(completion)
-        result = compare_queries(sql, example.sql, ordered=example.ordered)
+        result = compare_queries(sql, example.sql, ordered=example.ordered, large_table=large_table)
         prediction = {
             "id": example.id,
             "question": example.question,
@@ -82,6 +84,7 @@ def evaluate_models(
     cpu: bool,
     data_dir: Path = DEFAULT_DATA_DIR,
     only: Literal["pretrained", "sft", "grpo"] | None = None,
+    large_table: bool = False,
 ) -> dict:
     available = {"pretrained": base_model, "sft": sft_checkpoint, "grpo": grpo_checkpoint}
     sources = {
@@ -98,10 +101,11 @@ def evaluate_models(
     return {
         "split": split,
         "data_dir": str(data_dir),
+        "large_table": large_table,
         "device": str(device),
         "max_completion_length": max_completion_length,
         "models": {
-            name: _evaluate_model(source, questions, device, max_completion_length)
+            name: _evaluate_model(source, questions, device, max_completion_length, large_table=large_table)
             for name, source in sources.items()
         },
     }
